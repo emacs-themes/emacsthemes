@@ -1,0 +1,25 @@
+{
+  "name": "Doric Almond Theme",
+  "id": "doric-almond",
+  "description": "Minimalist light theme on a warm almond-white background with green and magenta hues, relying on typography rather than colour variety for legibility.",
+  "repoUrl": "https://github.com/protesilaos/doric-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/doric-themes/main/doric-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/doric-themes/main/doric-almond-theme.el"
+  ],
+  "type": "light",
+  "authors": ["Protesilaos Stavrou"],
+  "tags": [
+    "almond",
+    "cream",
+    "doric",
+    "doric-themes",
+    "green",
+    "light",
+    "magenta",
+    "minimal",
+    "minimalist",
+    "warm"
+  ],
+  "elispAfter": "(enable-theme 'doric-almond)"
+}
