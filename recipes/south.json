@@ -1,0 +1,11 @@
+{
+  "name": "South Theme",
+  "id": "south",
+  "description": "A bright, summery companion to the Nord color theme.",
+  "repoUrl": "https://github.com/SophieBosio/south",
+  "rawUrls": ["https://raw.githubusercontent.com/SophieBosio/south/refs/heads/main/south-theme.el"],
+  "type": "light",
+  "authors": ["Sophie Bosio"],
+  "tags": ["autothemer", "blue", "green", "light", "nord", "summer"],
+  "elispBefore": "(unless (package-installed-p 'autothemer) (package-install 'autothemer))"
+}
