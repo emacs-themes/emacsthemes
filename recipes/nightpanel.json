@@ -1,0 +1,12 @@
+{
+  "name": "Nightpanel Theme",
+  "id": "nightpanel",
+  "description": "A dark theme modelled on a Saab instrument cluster at night: pure black canvas, instrument green text, amber needle accents.",
+  "repoUrl": "https://github.com/gregfelice/nightpanel-theme",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/gregfelice/nightpanel-theme/main/nightpanel-theme.el"
+  ],
+  "type": "dark",
+  "authors": ["Greg Felice"],
+  "tags": ["amber", "black", "dark", "green", "melpa", "minimal"]
+}
