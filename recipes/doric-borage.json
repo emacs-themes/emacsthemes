@@ -1,0 +1,24 @@
+{
+  "name": "Doric Borage Theme",
+  "id": "doric-borage",
+  "description": "Minimalist dark theme on a muted plum background with orange and green hues, relying on typography rather than colour variety for legibility.",
+  "repoUrl": "https://github.com/protesilaos/doric-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/doric-themes/main/doric-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/doric-themes/main/doric-borage-theme.el"
+  ],
+  "type": "dark",
+  "authors": ["Protesilaos Stavrou"],
+  "tags": [
+    "dark",
+    "doric",
+    "doric-themes",
+    "green",
+    "minimal",
+    "minimalist",
+    "orange",
+    "plum",
+    "purple"
+  ],
+  "elispAfter": "(enable-theme 'doric-borage)"
+}
