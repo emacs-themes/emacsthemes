@@ -1,5 +1,7 @@
 {
   "pinnedThemes": [
+    "doric-lilac",
+    "doric-coral",
     "doric-borage",
     "nightpanel",
     "south",
@@ -9,8 +11,6 @@
     "base16-candy",
     "base16-acid",
     "au-whispergrove-day",
-    "au-whispergrove-morning",
-    "au-whispergrove-night",
-    "au-aurum-night"
+    "au-whispergrove-morning"
   ]
 }
