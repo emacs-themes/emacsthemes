@@ -1,5 +1,9 @@
 {
   "pinnedThemes": [
+    "au-perseida-night",
+    "au-perseida-day",
+    "au-bruma-night",
+    "au-bruma-day",
     "doric-lilac",
     "doric-coral",
     "doric-borage",
@@ -7,10 +11,6 @@
     "south",
     "doric-almond",
     "ivory-light",
-    "ivory-dark",
-    "base16-candy",
-    "base16-acid",
-    "au-whispergrove-day",
-    "au-whispergrove-morning"
+    "ivory-dark"
   ]
 }
