@@ -10,9 +10,7 @@
     "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-perseida-day-theme.el"
   ],
   "type": "light",
-  "authors": [
-    "Szymon Wilczek"
-  ],
+  "authors": ["Szymon Wilczek"],
   "tags": [
     "accessibility",
     "au-themes",
