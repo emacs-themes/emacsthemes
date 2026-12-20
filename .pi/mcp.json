@@ -1,10 +1,8 @@
 {
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
   "mcpServers": {
     "posthog": {
       "url": "https://mcp.posthog.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${POSTHOG_PERSONAL_API_KEY}"
-      },
       "description": "PostHog analytics, dashboards, feature flags, experiments, and error tracking"
     }
   }
