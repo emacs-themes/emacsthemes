@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import { onRequest } from "../functions/ingest/[[path]]";
+import { substitute } from "./support";
 
 let upstream: ReturnType<typeof spyOn<typeof globalThis, "fetch">>;
 
@@ -11,9 +12,16 @@ afterEach(() => upstream.mockRestore());
 
 /** Calls the Pages handler with a request and no unused context fields. */
 function proxy(request: Request) {
-  // SAFETY: onRequest reads only `ctx.request`; the Pages contract adds
-  // nothing the proxy paths exercise in these unit tests.
-  return onRequest({ request } as Parameters<typeof onRequest>[0]);
+  return onRequest({
+    request: substitute(request),
+    functionPath: "/ingest",
+    waitUntil() {},
+    passThroughOnException() {},
+    next: () => Promise.resolve(new Response(null, { status: 404 })),
+    env: { ASSETS: { fetch: globalThis.fetch } },
+    params: {},
+    data: {},
+  });
 }
 
 test("routes SDK assets and API paths to fixed EU hosts, preserving queries", async () => {

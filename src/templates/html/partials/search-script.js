@@ -41,7 +41,9 @@ import { captureThemeSearch } from "./posthog-search";
     .map((card) => {
       const id = card.getAttribute("data-id");
 
-      if (!id) return null;
+      if (!id) {
+        return null;
+      }
 
       return { card, id };
     })
@@ -136,7 +138,10 @@ import { captureThemeSearch } from "./posthog-search";
    * Restores the normal results state by showing the grid and hiding no-results content.
    */
   function clearNoResultsState() {
-    if (!grid || !noResultsMessage) return;
+    if (!grid || !noResultsMessage) {
+      return;
+    }
+
     grid.classList.remove("is-hidden");
     noResultsMessage.classList.remove("is-visible");
   }
@@ -150,7 +155,9 @@ import { captureThemeSearch } from "./posthog-search";
    * `textContent` because it derives from URL parameters.
    */
   function setResultsState(query, count, repositoryUrl, invalidRepository, sortLabel) {
-    if (!grid || !noResultsMessage) return;
+    if (!grid || !noResultsMessage) {
+      return;
+    }
 
     if (count === 0) {
       grid.classList.add("is-hidden");
@@ -167,7 +174,10 @@ import { captureThemeSearch } from "./posthog-search";
 
     clearNoResultsState();
 
-    if (!resultsHeadline) return;
+    if (!resultsHeadline) {
+      return;
+    }
+
     const headline = buildResultsHeadline(query, count, repositoryUrl, sortLabel);
 
     if (headline === null) {
@@ -184,7 +194,10 @@ import { captureThemeSearch } from "./posthog-search";
    * Shows an error state when the search index fails to load.
    */
   function showIndexError() {
-    if (!noResultsMessage || !grid) return;
+    if (!noResultsMessage || !grid) {
+      return;
+    }
+
     grid.classList.add("is-hidden");
     noResultsMessage.textContent = "Failed to load theme data. Please refresh the page.";
     noResultsMessage.classList.add("is-visible");
@@ -198,7 +211,9 @@ import { captureThemeSearch } from "./posthog-search";
    * Shows or hides the repository filter chip next to the search bar.
    */
   function updateRepositoryFilterChip(repositoryUrl) {
-    if (!repositoryFilter || !repositoryFilterName) return;
+    if (!repositoryFilter || !repositoryFilterName) {
+      return;
+    }
 
     if (repositoryUrl) {
       repositoryFilterName.textContent = getRepositoryDisplayName(repositoryUrl);
@@ -291,9 +306,14 @@ import { captureThemeSearch } from "./posthog-search";
    * Handles search form submission.
    */
   function handleSearch(e) {
-    if (e) e.preventDefault();
+    if (e) {
+      e.preventDefault();
+    }
 
-    if (!searchInput) return;
+    if (!searchInput) {
+      return;
+    }
+
     const query = searchInput.value;
     const sortValue = getValidSortValue(sortSelect ? sortSelect.value : null);
     applySearchState({
@@ -312,7 +332,10 @@ import { captureThemeSearch } from "./posthog-search";
    * visible/announced headline keeps the query and repository context.
    */
   function handleSortChange() {
-    if (!sortSelect) return;
+    if (!sortSelect) {
+      return;
+    }
+
     const query = searchInput ? searchInput.value : "";
     const sortValue = getValidSortValue(sortSelect.value);
     const sortConfig = sortConfigs.find((c) => c.value === sortValue);
@@ -329,7 +352,9 @@ import { captureThemeSearch } from "./posthog-search";
    * Initializes search behavior: loads index, hydrates URL state, wires events.
    */
   async function initSearch() {
-    if (!searchInput) return;
+    if (!searchInput) {
+      return;
+    }
 
     setLoadingState(true);
 
@@ -385,7 +410,10 @@ import { captureThemeSearch } from "./posthog-search";
     }
 
     window.addEventListener("popstate", () => {
-      if (!searchInput) return;
+      if (!searchInput) {
+        return;
+      }
+
       const nextParams = new URLSearchParams(window.location.search);
       const query = nextParams.get("q") || "";
       const { repositoryUrl, invalidRepository } = readRepositoryParam(nextParams);
@@ -406,5 +434,5 @@ import { captureThemeSearch } from "./posthog-search";
     });
   }
 
-  initSearch();
+  void initSearch();
 })();

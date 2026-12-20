@@ -2,7 +2,7 @@
 /**
  * Complex JavaScript sample for highlighting
  */
-import { EventEmitter } from "events";
+import { EventEmitter } from "node:events";
 
 const GLOBAL_CONSTANT = 42;
 
@@ -28,8 +28,8 @@ class ThemeValidator extends EventEmitter {
       this.emit("validation", { isValid, timestamp: Date.now() });
 
       return isValid;
-    } catch (err) {
-      console.error(`Error: ${err.message}`);
+    } catch (error) {
+      console.error(`Error: ${error.message}`);
 
       return false;
     }
@@ -49,4 +49,4 @@ const sampleRecipe = {
   complexity: GLOBAL_CONSTANT,
 };
 
-validator.validate(sampleRecipe);
+void validator.validate(sampleRecipe);

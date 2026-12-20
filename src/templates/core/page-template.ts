@@ -11,11 +11,11 @@ export interface PageData {
   ogDescription: string;
   ogImage: string;
   themesGrid: string;
-  fonts: string[];
+  fonts: Array<string>;
   searchBar?: string;
   latestThemesHeadline?: string;
   mainCssPath: string;
-  extraCssPaths?: string[];
+  extraCssPaths?: Array<string>;
   scripts?: string;
 }
 
@@ -47,7 +47,7 @@ export function buildAbsolutePageUrl(baseUrl: string, pagePath: string): string 
     return `${baseUrl}${trimmedPath}`;
   }
 
-  const normalizedPath = `/${trimmedPath.replace(/^\/+|\/+$/g, "")}`;
+  const normalizedPath = `/${trimmedPath.replaceAll(/^\/+|\/+$/g, "")}`;
 
   return `${baseUrl}${normalizedPath}`;
 }
@@ -68,7 +68,7 @@ function getCssLinkTag(cssPath: string): string {
  * @param {string[]} fonts - Public font asset paths to preload.
  * @returns {string} HTML preload link tags for required font assets.
  */
-function getFontPreloadTags(fonts: string[]): string {
+function getFontPreloadTags(fonts: Array<string>): string {
   return fonts
     .map(
       (font) =>
@@ -101,9 +101,9 @@ export function applyBaseTemplate(
     .replace("{{CANONICAL_URL}}", escapeHtml(pageUrl))
     .replace("{{OG_URL}}", escapeHtml(pageUrl))
     .replace("{{TWITTER_URL}}", escapeHtml(pageUrl))
-    .replace(/{{OG_TITLE}}/g, escapeHtml(data.ogTitle))
-    .replace(/{{OG_DESCRIPTION}}/g, escapeHtml(data.ogDescription))
-    .replace(/{{OG_IMAGE}}/g, escapeHtml(data.ogImage))
+    .replaceAll("{{OG_TITLE}}", escapeHtml(data.ogTitle))
+    .replaceAll("{{OG_DESCRIPTION}}", escapeHtml(data.ogDescription))
+    .replaceAll("{{OG_IMAGE}}", escapeHtml(data.ogImage))
     .replace("{{FONTS}}", getFontPreloadTags(data.fonts))
     .replace("{{THEMES_GRID}}", data.themesGrid)
     .replace("{{SEARCH_BAR}}", data.searchBar || "")
@@ -112,5 +112,5 @@ export function applyBaseTemplate(
     .replace("{{EXTRA_CSS_PRELOAD}}", extraCssLinks)
     .replace("{{YEAR}}", currentYear)
     .replace("{{SCRIPTS}}", data.scripts || "")
-    .replace(/{{GITHUB_URL}}/g, options.githubUrl);
+    .replaceAll("{{GITHUB_URL}}", options.githubUrl);
 }

@@ -27,11 +27,11 @@ export function generateThemeCard(
   const imagePath = `${relativeRoot}${staticDir}/imgs/${theme.id}/preview.webp`;
 
   return template
-    .replace(/{{THEME_NAME}}/g, escapeHtml(theme.name))
-    .replace(/{{THEME_ID}}/g, theme.id)
-    .replace(/{{THEME_DESCRIPTION}}/g, escapeHtml(theme.description))
-    .replace(/{{THEME_LOCAL_URL}}/g, theme.id)
-    .replace(/{{THEME_IMAGE_PATH}}/g, imagePath);
+    .replaceAll("{{THEME_NAME}}", escapeHtml(theme.name))
+    .replaceAll("{{THEME_ID}}", theme.id)
+    .replaceAll("{{THEME_DESCRIPTION}}", escapeHtml(theme.description))
+    .replaceAll("{{THEME_LOCAL_URL}}", theme.id)
+    .replaceAll("{{THEME_IMAGE_PATH}}", imagePath);
 }
 
 /**
@@ -44,7 +44,7 @@ export function generateThemeCard(
  * @returns {string} A complete `<div class="grid">` block with all rendered cards.
  */
 export function buildThemeCardsGrid(
-  themes: ThemeCardTheme[],
+  themes: Array<ThemeCardTheme>,
   cardTemplate: string,
   relativeRoot: string = "",
   staticDir: string = "static",

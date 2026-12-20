@@ -22,7 +22,7 @@ interface CliOptions {
  * @param {string[]} argv - CLI arguments after the executable name.
  * @returns {CliOptions} Normalized conversion options.
  */
-export function parseCliArgs(argv: string[]): CliOptions {
+export function parseCliArgs(argv: Array<string>): CliOptions {
   let sourceDir = DEFAULT_SOURCE_DIR;
   let replace = false;
   let overwrite = false;
@@ -110,9 +110,9 @@ export function toWebpPath(pngPath: string): string {
  * @param {string} sourceDir - Root directory to scan.
  * @returns {Promise<string[]>} A sorted list of absolute PNG file paths.
  */
-export async function collectPngFiles(sourceDir: string): Promise<string[]> {
+export async function collectPngFiles(sourceDir: string): Promise<Array<string>> {
   const entries = await readdir(sourceDir, { withFileTypes: true });
-  const files: string[] = [];
+  const files: Array<string> = [];
 
   for (const entry of entries) {
     const entryPath = join(sourceDir, entry.name);
@@ -219,8 +219,10 @@ export async function runConversion(options: CliOptions): Promise<void> {
 }
 
 if (import.meta.main) {
-  runConversion(parseCliArgs(Bun.argv.slice(2))).catch((error) => {
+  try {
+    await runConversion(parseCliArgs(Bun.argv.slice(2)));
+  } catch (error) {
     console.error(`${LOG_PREFIX} Failed:`, error);
     process.exitCode = 1;
-  });
+  }
 }

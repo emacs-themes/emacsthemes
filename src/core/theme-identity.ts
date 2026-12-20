@@ -42,9 +42,9 @@ export function normalizeThemeIdentity(value: string): string {
   return value
     .normalize("NFKD")
     .toLocaleLowerCase("en")
-    .replace(/\p{M}/gu, "")
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/g, "");
+    .replaceAll(/\p{M}/gu, "")
+    .replaceAll(/[^\p{L}\p{N}]+/gu, "-")
+    .replaceAll(/^-+|-+$/g, "");
 }
 
 /**
@@ -97,7 +97,7 @@ export function normalizeRepositoryUrl(value: string): string | undefined {
     path = path.toLocaleLowerCase("en");
   }
 
-  path = path.replace(/(?:\.git)?\/*$/g, "");
+  path = path.replaceAll(/(?:\.git)?\/*$/g, "");
 
   return new URL(`https://${host}${path}`).toString();
 }

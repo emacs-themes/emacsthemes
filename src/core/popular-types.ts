@@ -40,7 +40,7 @@ export interface GitHubThemeEntry {
  * the normalized error message.
  */
 export type PopularThemeSourceResult =
-  | { source: "melpa"; status: "ok"; entries: MelpaThemeEntry[]; warning?: string }
+  | { source: "melpa"; status: "ok"; entries: Array<MelpaThemeEntry>; warning?: string }
   | { source: "melpa"; status: "failed"; error: string }
-  | { source: "github"; status: "ok"; entries: GitHubThemeEntry[]; warning?: string }
+  | { source: "github"; status: "ok"; entries: Array<GitHubThemeEntry>; warning?: string }
   | { source: "github"; status: "failed"; error: string };

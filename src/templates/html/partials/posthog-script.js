@@ -1,4 +1,4 @@
-/* oxlint-disable */
+/* PostHog loader is vendored verbatim; project code follows below. */
 !(function (t, e) {
   var o, n, p, r;
   e.__SV ||
@@ -64,9 +64,13 @@ document.addEventListener("DOMContentLoaded", () => {
  * @param {MouseEvent} event - A primary/keyboard click or middle-button activation.
  */
 function captureThemeSourceClick(event) {
-  if (event.type === "auxclick" && event.button !== 1) return;
+  if (event.type === "auxclick" && event.button !== 1) {
+    return;
+  }
   const link = event.target.closest?.(".source-links a, a.source-link");
-  if (!link) return;
+  if (!link) {
+    return;
+  }
   const detail = link.closest(".theme-detail[data-theme-id]");
   const url = new URL(link.href);
   posthog.capture("theme_source_clicked", {

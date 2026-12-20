@@ -3,7 +3,7 @@ version: 2.1
 executors:
   bun-executor:
     docker:
-      - image: oven/bun:1
+      - image: oven/bun:1.5
     working_directory: ~/project
 
 commands:
@@ -26,50 +26,17 @@ commands:
             echo "Skipping stale pipeline for $CIRCLE_SHA1; latest $CIRCLE_BRANCH commit is $latest_sha."
             circleci-agent step halt
 
-  install-node-toolchain:
-    description: Install Node.js toolchain into workspace.
-    steps:
-      - run:
-          name: Install Node Toolchain
-          command: |
-            # >=22.18 required: oxlint imports tools/oxlint/anti-slop/index.ts through Node ESM type stripping
-            NODE_VERSION="24.21.0"
-            apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git xz-utils
-            mkdir -p "$HOME/project/.tools"
-            curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" -o /tmp/node.tar.xz
-            tar -xJf /tmp/node.tar.xz -C "$HOME/project/.tools"
-            mv "$HOME/project/.tools/node-v${NODE_VERSION}-linux-x64" "$HOME/project/.tools/node"
-            update-ca-certificates
-            "$HOME/project/.tools/node/bin/node" --version
-            "$HOME/project/.tools/node/bin/npm" --version
-            "$HOME/project/.tools/node/bin/npx" --version
-
-  load-node-toolchain:
-    description: Load Node toolchain and bun alias.
-    steps:
-      - run:
-          name: Load Node from Workspace
-          # alias npm to bun & bun to bunbun - current bun fails ox & wrangler
-          command: |
-            echo 'export PATH="$HOME/project/.tools/node/bin:$PATH"' >> "$BASH_ENV"
-            echo "shopt -s expand_aliases" >> "$BASH_ENV"
-            echo "alias bun='npm'" >> "$BASH_ENV"
-            echo "alias bunbun='/usr/local/bin/bun'" >> "$BASH_ENV"
-            source "$BASH_ENV"
-
 jobs:
   check-and-test:
     executor: bun-executor
     steps:
       - checkout
-      - install-node-toolchain
-      - load-node-toolchain
       - restore_cache:
           keys:
             - bun-deps-{{ checksum "bun.lock" }}
       - run:
           name: Install Dependencies
-          command: bunbun ci
+          command: bun ci
       - save_cache:
           paths:
             - ~/.bun
@@ -88,15 +55,13 @@ jobs:
     executor: bun-executor
     steps:
       - checkout
-      - install-node-toolchain
       - halt-stale-pipeline
-      - load-node-toolchain
       - restore_cache:
           keys:
             - bun-deps-{{ checksum "bun.lock" }}
       - run:
           name: Install Dependencies
-          command: bunbun ci
+          command: bun ci
       - run:
           name: Install rclone
           command: |
@@ -111,7 +76,7 @@ jobs:
             test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing CLOUDFLARE_API_TOKEN" && exit 1)
             test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing CLOUDFLARE_ACCOUNT_ID" && exit 1)
             ls -la build
-            bunbun src/cloudflare/upload-imgs-to-r2.ts && bun run deploy:site && bunbun src/cloudflare/delete-oldest-deployment.ts
+            bun src/cloudflare/upload-imgs-to-r2.ts && bun run deploy:site && bun src/cloudflare/delete-oldest-deployment.ts
 
 workflows:
   version: 2

@@ -7,7 +7,7 @@ import {
 type ThemeSourceFixture = {
   id: string;
   repoUrl: string;
-  rawUrls: string[];
+  rawUrls: Array<string>;
 };
 
 function localTheme(overrides: Partial<ThemeSourceFixture> = {}): ThemeSourceFixture {
@@ -75,11 +75,13 @@ describe("theme source links", () => {
     "phoenix-dark-pink-theme.el",
     "static/themes/phoenix-dark-pink/../other/theme.el",
     "static/themes/phoenix-dark-pink/./theme.el",
-    "static\\themes\\phoenix-dark-pink\\theme.el",
+    String.raw`static\themes\phoenix-dark-pink\theme.el`,
     "static/themes/phoenix-dark-pink//theme.el",
   ])("rejects unsafe local source path %s", (sourcePath) => {
     expect(() => renderThemeSourceLinks(localTheme({ rawUrls: [sourcePath] }))).toThrow(
-      new RegExp(`phoenix-dark-pink.*${sourcePath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`),
+      new RegExp(
+        `phoenix-dark-pink.*${sourcePath.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)}`,
+      ),
     );
   });
 
@@ -178,7 +180,7 @@ describe("theme source links", () => {
 
 describe("renderThemeSourceLinksSafely", () => {
   test("reports invalid repository URLs instead of throwing", () => {
-    const errors: string[] = [];
+    const errors: Array<string> = [];
 
     const html = renderThemeSourceLinksSafely(
       {
@@ -196,7 +198,7 @@ describe("renderThemeSourceLinksSafely", () => {
   });
 
   test("reports unsafe local paths instead of throwing", () => {
-    const errors: string[] = [];
+    const errors: Array<string> = [];
 
     const html = renderThemeSourceLinksSafely(
       localTheme({ rawUrls: ["static/themes/phoenix-dark-pink/../evil.el"] }),
@@ -209,7 +211,7 @@ describe("renderThemeSourceLinksSafely", () => {
   });
 
   test("warns about missing local files and renders the present links", () => {
-    const errors: string[] = [];
+    const errors: Array<string> = [];
 
     const html = renderThemeSourceLinksSafely(
       localTheme({
@@ -230,7 +232,7 @@ describe("renderThemeSourceLinksSafely", () => {
   });
 
   test("renders all links without an existence check and reports no errors", () => {
-    const errors: string[] = [];
+    const errors: Array<string> = [];
 
     const html = renderThemeSourceLinksSafely(localTheme(), undefined, (message) =>
       errors.push(message),

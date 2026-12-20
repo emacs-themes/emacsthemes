@@ -2,19 +2,18 @@ import { mkdir, readdir, copyFile, rm, readFile, symlink } from "node:fs/promise
 import { statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { createHash } from "node:crypto";
-import { minify, Options as MinifyOptions } from "html-minifier-terser";
+import type { Options as MinifyOptions } from "html-minifier-terser";
+import { minify } from "html-minifier-terser";
 import { transform } from "lightningcss";
+import { z } from "zod";
 import { fetchPopularThemes, writePopularThemesLogs, POPULAR_LOGS_DIR } from "./popular/fetcher";
 import { assertPathWithinRoot } from "../core/path-utils";
 import { escapeHtml } from "../core/html-utils";
 import { normalizeRepositoryUrl } from "../core/theme-identity";
 import { DISPLAY_LOCALE, PINNED_THEMES_PATH, POPULAR_THEMES_PATH } from "../core/constants";
 import { readThemeIdList } from "../core/theme-id-list.js";
-import {
-  readScreenshotDates,
-  resolveThemeGeneratedDate,
-  type ScreenshotDatesMap,
-} from "../core/screenshot-dates";
+import { readScreenshotDates, resolveThemeGeneratedDate } from "../core/screenshot-dates";
+import type { ScreenshotDatesMap } from "../core/screenshot-dates";
 import { applyBaseTemplate } from "./core/page-template";
 import {
   renderPopularThemeTables,
@@ -174,9 +173,9 @@ interface Theme {
   id: string;
   description: string;
   repoUrl: string;
-  rawUrls: string[];
+  rawUrls: Array<string>;
   type: string;
-  tags: string[];
+  tags: Array<string>;
   elispBefore?: string;
   elispAfter?: string;
 }
@@ -202,7 +201,7 @@ interface SearchThemeIndexEntry {
  * @returns {Promise<Theme[]>} A promise that resolves to an array of pinned Theme objects.
  * @throws {Error} Throws when any pinned theme recipe does not exist.
  */
-async function getPinnedThemes(): Promise<Theme[]> {
+async function getPinnedThemes(): Promise<Array<Theme>> {
   const pinnedThemeIds = await readThemeIdList(PINNED_THEMES_PATH, "pinnedThemes");
 
   return await Promise.all(
@@ -210,7 +209,9 @@ async function getPinnedThemes(): Promise<Theme[]> {
       const recipePath = assertPathWithinRoot(RECIPES_DIR, `${themeId}.json`);
 
       try {
-        return validatePinnedRecipe(await Bun.file(recipePath).json(), themeId);
+        const payload = z.json().parse(await Bun.file(recipePath).json());
+
+        return validateThemeRecipe(payload, themeId);
       } catch (error) {
         const detail = error instanceof Error ? error.message : String(error);
 
@@ -231,12 +232,12 @@ async function getPinnedThemes(): Promise<Theme[]> {
  * @returns {Theme} The validated recipe.
  * @throws {Error} When the recipe JSON does not match the schema.
  */
-function validatePinnedRecipe(payload: JsonValue, themeId: string): Theme {
+function validateThemeRecipe(payload: JsonValue, themeId: string): Theme {
   const result = ThemeSchema.safeParse(payload);
 
   if (!result.success) {
     throw new Error(
-      `Pinned theme recipe "${themeId}" does not match the theme schema: ${result.error.message}`,
+      `Theme recipe "${themeId}" does not match the theme schema: ${result.error.message}`,
     );
   }
 
@@ -248,14 +249,16 @@ function validatePinnedRecipe(payload: JsonValue, themeId: string): Theme {
  *
  * @returns {Promise<Theme[]>} A promise that resolves to an array of all Theme objects.
  */
-async function getAllThemes(): Promise<Theme[]> {
+async function getAllThemes(): Promise<Array<Theme>> {
   const files = await readdir(RECIPES_DIR);
 
   return await Promise.all(
     files
       .filter((f) => f.endsWith(".json"))
       .map(async (file) => {
-        return await Bun.file(join(RECIPES_DIR, file)).json();
+        const payload = z.json().parse(await Bun.file(join(RECIPES_DIR, file)).json());
+
+        return validateThemeRecipe(payload, file.slice(0, -".json".length));
       }),
   );
 }
@@ -285,7 +288,7 @@ async function minifyCss(css: string): Promise<string> {
     minify: true,
   });
 
-  return Buffer.from(code).toString("utf-8");
+  return Buffer.from(code).toString("utf8");
 }
 
 /**
@@ -308,9 +311,9 @@ async function minifyJs(js: string): Promise<string> {
  * @returns {ThemeWithScreenshotGeneratedDate[]} Theme records enriched with screenshot dates.
  */
 function addScreenshotGeneratedDates(
-  themes: Theme[],
+  themes: Array<Theme>,
   screenshotDates: ScreenshotDatesMap,
-): ThemeWithScreenshotGeneratedDate[] {
+): Array<ThemeWithScreenshotGeneratedDate> {
   return themes.map((theme) => ({
     ...theme,
     screenshotGeneratedDate: screenshotDates[theme.id] ?? null,
@@ -324,8 +327,8 @@ function addScreenshotGeneratedDates(
  * @returns {SearchThemeIndexEntry[]} A list of normalized searchable records keyed by theme id.
  */
 function buildThemeSearchIndex(
-  themes: ThemeWithScreenshotGeneratedDate[],
-): SearchThemeIndexEntry[] {
+  themes: Array<ThemeWithScreenshotGeneratedDate>,
+): Array<SearchThemeIndexEntry> {
   return themes.map((theme) => {
     const searchable = `${theme.name} ${theme.type} ${theme.tags.join(" ")}`.toLowerCase();
 
@@ -462,7 +465,7 @@ async function buildAllThemesPage(
   template: string,
   cardTemplate: string,
   searchBarHtml: string,
-  rawThemes: Theme[],
+  rawThemes: Array<Theme>,
 ) {
   const screenshotGeneratedDates = await readScreenshotDates();
   const allThemes = addScreenshotGeneratedDates(rawThemes, screenshotGeneratedDates);
@@ -538,7 +541,11 @@ async function buildAllThemesPage(
  * @param {string} contentTemplate - The theme detail content HTML template.
  * @param {Theme[]} themes - The single build-wide recipe snapshot.
  */
-async function buildThemeDetailPages(template: string, contentTemplate: string, themes: Theme[]) {
+async function buildThemeDetailPages(
+  template: string,
+  contentTemplate: string,
+  themes: Array<Theme>,
+) {
   const mainCssPath = `../${PATHS.css.main}`;
   const detailCssPath = `../${PATHS.css.detail}`;
   const commonScripts = buildCommonScripts("../");
@@ -589,12 +596,12 @@ async function buildThemeDetailPages(template: string, contentTemplate: string, 
 
     const content = contentTemplate
       .replaceAll("{{THEME_ID}}", escapeHtml(theme.id))
-      .replace(/{{THEME_NAME}}/g, escapeHtml(theme.name))
-      .replace(/{{THEME_DESCRIPTION}}/g, escapeHtml(theme.description))
+      .replaceAll("{{THEME_NAME}}", escapeHtml(theme.name))
+      .replaceAll("{{THEME_DESCRIPTION}}", escapeHtml(theme.description))
       .replaceAll("{{THEME_SOURCE_LINKS}}", sourceLinksHtml)
-      .replace(/{{THEME_TYPE}}/g, theme.type)
-      .replace(/{{THEME_TAGS}}/g, tagsHtml)
-      .replace(/{{GENERATED_DATE}}/g, generatedDate)
+      .replaceAll("{{THEME_TYPE}}", theme.type)
+      .replaceAll("{{THEME_TAGS}}", tagsHtml)
+      .replaceAll("{{GENERATED_DATE}}", generatedDate)
       .replace("{{SCREENSHOTS}}", screenshotsHtml);
 
     const html = applyBaseTemplate(
@@ -608,7 +615,7 @@ async function buildThemeDetailPages(template: string, contentTemplate: string, 
         ogImage: `${BASE_URL}/static/imgs/${theme.id}/preview.webp`,
         fonts: [INTER_FONT_PATH],
         themesGrid: content,
-        mainCssPath: mainCssPath,
+        mainCssPath,
         extraCssPaths: [detailCssPath],
         scripts: commonScripts,
       },
@@ -670,8 +677,8 @@ async function buildAboutPage(template: string, aboutContentHtml: string) {
 async function buildPopularThemesPage(
   template: string,
   contentTemplate: string,
-  popularThemesPromise: Promise<PopularThemeSourceResult[]>,
-  allThemes: Theme[],
+  popularThemesPromise: Promise<Array<PopularThemeSourceResult>>,
+  allThemes: Array<Theme>,
 ) {
   const results = await popularThemesPromise;
   await writePopularThemesLogs(results, POPULAR_LOGS_DIR);
@@ -820,7 +827,7 @@ async function minifyAndCopyCss(src: string, dest: string) {
 
   for (const entry of entries) {
     if (entry.isFile() && entry.name.endsWith(".css")) {
-      const content = await readFile(join(src, entry.name), "utf-8");
+      const content = await readFile(join(src, entry.name), "utf8");
       const minified = await minifyCss(content);
       await Bun.write(join(dest, entry.name), minified);
     }
@@ -907,8 +914,10 @@ async function build() {
 }
 
 if (import.meta.main) {
-  build().catch((err) => {
-    console.error(`${LOG_PREFIX} Build failed:`, err);
+  try {
+    await build();
+  } catch (error) {
+    console.error(`${LOG_PREFIX} Build failed:`, error);
     process.exitCode = 1;
-  });
+  }
 }

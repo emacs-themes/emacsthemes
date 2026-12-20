@@ -129,10 +129,10 @@ function buildGitHubHeaders() {
  * @throws {Error} When GitHub data cannot be fetched or is unusable.
  */
 export async function fetchGitHubThemes(limit: number): Promise<{
-  entries: GitHubThemeEntry[];
+  entries: Array<GitHubThemeEntry>;
   warning?: string;
 }> {
-  const payload = await fetchJson<unknown>(buildGitHubSearchUrl(limit), buildGitHubHeaders(), {
+  const payload = await fetchJson(buildGitHubSearchUrl(limit), buildGitHubHeaders(), {
     redirect: "error",
   });
 
@@ -142,7 +142,7 @@ export async function fetchGitHubThemes(limit: number): Promise<{
     throw new Error("Invalid GitHub search payload: expected an object with an items array");
   }
 
-  const warnings: string[] = [];
+  const warnings: Array<string> = [];
 
   if (decoded.data.incomplete_results === true) {
     warnings.push("GitHub search results are incomplete");
@@ -150,7 +150,7 @@ export async function fetchGitHubThemes(limit: number): Promise<{
 
   // Malformed items degrade the ranking with a warning instead of failing the
   // whole source; each candidate is validated against the item schema.
-  const items: GitHubRepoItem[] = [];
+  const items: Array<GitHubRepoItem> = [];
   let dropped = 0;
 
   for (const candidate of decoded.data.items) {

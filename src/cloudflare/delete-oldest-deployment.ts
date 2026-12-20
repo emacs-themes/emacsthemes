@@ -103,8 +103,8 @@ function readArgValue(name: string): string | undefined {
  * @param options - The Cloudflare API and project options.
  * @returns All deployments returned by the paginated Cloudflare API.
  */
-async function listDeployments(options: ScriptOptions): Promise<CloudflarePagesDeployment[]> {
-  const deployments: CloudflarePagesDeployment[] = [];
+async function listDeployments(options: ScriptOptions): Promise<Array<CloudflarePagesDeployment>> {
+  const deployments: Array<CloudflarePagesDeployment> = [];
   let page = 1;
   let totalPages = 1;
 
@@ -143,7 +143,7 @@ async function listDeployments(options: ScriptOptions): Promise<CloudflarePagesD
  * @returns The oldest deployment, or undefined when the project has no deployments.
  */
 function findOldestDeployment(
-  deployments: CloudflarePagesDeployment[],
+  deployments: Array<CloudflarePagesDeployment>,
 ): CloudflarePagesDeployment | undefined {
   return deployments.toSorted(
     (left, right) => Date.parse(left.created_on) - Date.parse(right.created_on),
@@ -180,7 +180,7 @@ async function deleteDeployment(options: ScriptOptions, deploymentId: string): P
  * @param errors - The Cloudflare API errors.
  * @returns A readable error string.
  */
-function formatCloudflareErrors(errors: CloudflareApiMessage[] | undefined): string {
+function formatCloudflareErrors(errors: Array<CloudflareApiMessage> | undefined): string {
   if (!errors || errors.length === 0) {
     return "Unknown Cloudflare API error.";
   }
@@ -231,8 +231,10 @@ async function run(): Promise<void> {
   console.log("Oldest deployment deleted.");
 }
 
-run().catch((error) => {
+try {
+  await run();
+} catch (error) {
   console.error(error instanceof Error ? error.message : error);
 
   process.exit(1);
-});
+}

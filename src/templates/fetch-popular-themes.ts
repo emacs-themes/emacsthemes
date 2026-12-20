@@ -22,29 +22,28 @@ export type {
 } from "../core/popular-types";
 
 if (import.meta.main) {
-  fetchPopularThemes()
-    .then(async (results) => {
-      await writePopularThemesLogs(results, POPULAR_LOGS_DIR);
-      const melpa = results.find((result) => result.source === "melpa");
-      const github = results.find((result) => result.source === "github");
+  try {
+    const results = await fetchPopularThemes();
+    await writePopularThemesLogs(results, POPULAR_LOGS_DIR);
+    const melpa = results.find((result) => result.source === "melpa");
+    const github = results.find((result) => result.source === "github");
 
-      if (melpa?.status !== "ok" && github?.status !== "ok") {
-        console.error("Failed to fetch popular themes from both MELPA and GitHub.");
-        process.exit(1);
-      }
-
-      const melpaStatus =
-        melpa?.status === "ok" ? `${melpa.entries.length} MELPA themes` : "MELPA unavailable";
-
-      const githubStatus =
-        github?.status === "ok"
-          ? `${github.entries.length} GitHub repositories`
-          : "GitHub unavailable";
-
-      console.log(`Successfully fetched ${melpaStatus}; ${githubStatus}.`);
-    })
-    .catch((error) => {
-      console.error("Failed to fetch popular themes:", getErrorMessage(error));
+    if (melpa?.status !== "ok" && github?.status !== "ok") {
+      console.error("Failed to fetch popular themes from both MELPA and GitHub.");
       process.exit(1);
-    });
+    }
+
+    const melpaStatus =
+      melpa?.status === "ok" ? `${melpa.entries.length} MELPA themes` : "MELPA unavailable";
+
+    const githubStatus =
+      github?.status === "ok"
+        ? `${github.entries.length} GitHub repositories`
+        : "GitHub unavailable";
+
+    console.log(`Successfully fetched ${melpaStatus}; ${githubStatus}.`);
+  } catch (error) {
+    console.error("Failed to fetch popular themes:", getErrorMessage(error));
+    process.exit(1);
+  }
 }

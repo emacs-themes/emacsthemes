@@ -10,8 +10,8 @@ import {
   getAvailablePopularSources,
   getMissingPopularSources,
   toPopularThemeRecipes,
-  type PopularThemeRecipe,
 } from "../src/templates/core/popular-themes";
+import type { PopularThemeRecipe } from "../src/templates/core/popular-themes";
 import { POPULAR_THEMES_PATH, RECIPES_DIR } from "../src/core/constants";
 import { readThemeIdList } from "../src/core/theme-id-list";
 import { isMessageString, substitute } from "./support";
@@ -49,7 +49,7 @@ async function readRecipeSummary(themeId: string) {
   return parsed.data;
 }
 
-const melpaEntries: MelpaThemeEntry[] = [
+const melpaEntries: Array<MelpaThemeEntry> = [
   {
     name: "doom one",
     downloads: 1_234_567,
@@ -58,15 +58,15 @@ const melpaEntries: MelpaThemeEntry[] = [
   { name: "zenburn", downloads: 42 },
 ];
 
-const githubEntries: GitHubThemeEntry[] = [
+const githubEntries: Array<GitHubThemeEntry> = [
   {
     name: "hlissner/emacs-doom-themes",
-    stars: 9_876,
+    stars: 9876,
     sourceUrl: "https://github.com/hlissner/emacs-doom-themes",
   },
   {
     name: "bbatsov/zenburn-emacs",
-    stars: 3_210,
+    stars: 3210,
     sourceUrl: "https://github.com/bbatsov/zenburn-emacs",
   },
 ];
@@ -78,7 +78,7 @@ const recipeFixtures = [
   { id: "doom-themes", name: "Doom Themes", repoUrl: "https://github.com/doomemacs/themes" },
 ];
 
-const bothResults: PopularThemeSourceResult[] = [
+const bothResults: Array<PopularThemeSourceResult> = [
   { source: "melpa", status: "ok", entries: melpaEntries },
   { source: "github", status: "ok", entries: githubEntries },
 ];
@@ -713,13 +713,13 @@ describe("internal name destinations", () => {
 
   test("skips malformed recipes with a warning instead of crashing the build", () => {
     const warn = console.warn;
-    const warnings: unknown[][] = [];
-    console.warn = (...args: unknown[]) => {
+    const warnings: Array<Array<unknown>> = [];
+    console.warn = (...args: Array<unknown>) => {
       warnings.push(args);
     };
 
     try {
-      const candidatentries: PopularThemeRecipe[] = substitute([
+      const candidatentries: Array<PopularThemeRecipe> = substitute([
         {
           id: "doom-one",
           name: "Doom One Theme",
@@ -1009,7 +1009,7 @@ describe("Popular page copy resolution", () => {
   });
 
   test("derives available and missing sources from results", () => {
-    const results: PopularThemeSourceResult[] = [
+    const results: Array<PopularThemeSourceResult> = [
       { source: "melpa", status: "ok", entries: melpaEntries },
       { source: "github", status: "failed", error: "boom" },
     ];

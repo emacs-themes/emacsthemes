@@ -1,10 +1,11 @@
 import { validateSchema } from "./schema-checker.js";
-import { readdir, readFile } from "fs/promises";
-import { join } from "path";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { z } from "zod";
 import { PINNED_THEMES_PATH, RECIPES_DIR } from "./constants.js";
 import { readThemeIdList } from "./theme-id-list.js";
 
-async function getRecipeFiles(dir: string): Promise<string[]> {
+async function getRecipeFiles(dir: string): Promise<Array<string>> {
   const files = await readdir(dir);
 
   return files.filter((file) => file.endsWith(".json"));
@@ -12,18 +13,18 @@ async function getRecipeFiles(dir: string): Promise<string[]> {
 
 async function getRecipeId(filePath: string): Promise<string | null> {
   try {
-    const content = await readFile(filePath, "utf-8");
-    const data = JSON.parse(content);
+    const content = await readFile(filePath, "utf8");
+    const data = z.object({ id: z.string().optional() }).parse(JSON.parse(content));
 
     return data.id || null;
-  } catch (err) {
-    console.error(`❌ Failed to read or parse ${filePath}:`, err);
+  } catch (error) {
+    console.error(`❌ Failed to read or parse ${filePath}:`, error);
 
     return null;
   }
 }
 
-function checkDuplicateIds(idMap: Map<string, string[]>): boolean {
+function checkDuplicateIds(idMap: Map<string, Array<string>>): boolean {
   let hasDuplicates = false;
 
   for (const [id, files] of idMap.entries()) {
@@ -43,7 +44,10 @@ function checkDuplicateIds(idMap: Map<string, string[]>): boolean {
  * @param {Set<string>} recipeFileIds - Set of recipe IDs derived from recipe filenames.
  * @returns {boolean} True when at least one pinned theme is missing a recipe file.
  */
-function checkPinnedThemeFilesExist(pinnedThemeIds: string[], recipeFileIds: Set<string>): boolean {
+function checkPinnedThemeFilesExist(
+  pinnedThemeIds: Array<string>,
+  recipeFileIds: Set<string>,
+): boolean {
   let hasMissingPinnedThemes = false;
 
   for (const pinnedThemeId of pinnedThemeIds) {
@@ -61,7 +65,7 @@ function checkPinnedThemeFilesExist(pinnedThemeIds: string[], recipeFileIds: Set
 async function main() {
   try {
     const recipeFiles = await getRecipeFiles(RECIPES_DIR);
-    let pinnedThemeIds: string[];
+    let pinnedThemeIds: Array<string>;
 
     try {
       pinnedThemeIds = await readThemeIdList(PINNED_THEMES_PATH, "pinnedThemes");
@@ -74,7 +78,7 @@ async function main() {
 
     console.log(`Found ${recipeFiles.length} recipe file(s) to validate.`);
 
-    const idMap = new Map<string, string[]>();
+    const idMap = new Map<string, Array<string>>();
 
     const recipeFileIds = new Set<string>(
       recipeFiles.map((file) => file.slice(0, -".json".length)),
@@ -99,11 +103,13 @@ async function main() {
         continue;
       }
 
-      if (!idMap.has(id)) {
-        idMap.set(id, []);
-      }
+      const existingFiles = idMap.get(id);
 
-      idMap.get(id)!.push(file);
+      if (existingFiles) {
+        existingFiles.push(file);
+      } else {
+        idMap.set(id, [file]);
+      }
     }
 
     if (checkDuplicateIds(idMap)) {
@@ -129,4 +135,4 @@ async function main() {
   }
 }
 
-main();
+await main();

@@ -1,13 +1,10 @@
 import { mkdir, readdir, readFile, rm, copyFile } from "node:fs/promises";
 import { join, basename, resolve } from "node:path";
-import { Theme, validateRecipeStrict } from "./schema-checker";
-import {
-  RECIPES_DIR,
-  MODE_SAMPLES,
-  ModeConfig,
-  LOCAL_THEMES_DIR,
-  LOCAL_THEME_REPO_URL,
-} from "./constants";
+import { z } from "zod";
+import type { Theme } from "./schema-checker";
+import { validateRecipeStrict } from "./schema-checker";
+import type { ModeConfig } from "./constants";
+import { RECIPES_DIR, MODE_SAMPLES, LOCAL_THEMES_DIR, LOCAL_THEME_REPO_URL } from "./constants";
 import { assertPathWithinRoot } from "./path-utils";
 import { toLocalThemeRelativePath } from "./local-theme-sources";
 import {
@@ -84,8 +81,11 @@ async function copyDir(src: string, dest: string) {
     const srcPath = join(src, entry.name);
     const destPath = join(dest, entry.name);
 
-    if (entry.isDirectory()) await copyDir(srcPath, destPath);
-    else await copyFile(srcPath, destPath);
+    if (entry.isDirectory()) {
+      await copyDir(srcPath, destPath);
+    } else {
+      await copyFile(srcPath, destPath);
+    }
   }
 }
 
@@ -188,8 +188,11 @@ async function materializeThemeSource(source: string, themeDir: string): Promise
  * @returns {Promise<string[]>} Resolves with the list of filenames downloaded.
  * @throws {Error} If any source cannot be fetched/read or violates the local path boundary.
  */
-async function downloadThemeFiles(rawUrls: string[], themeDir: string): Promise<string[]> {
-  const files: string[] = [];
+async function downloadThemeFiles(
+  rawUrls: Array<string>,
+  themeDir: string,
+): Promise<Array<string>> {
+  const files: Array<string> = [];
 
   for (const source of rawUrls) {
     const filename = await materializeThemeSource(source, themeDir);
@@ -210,7 +213,7 @@ async function downloadThemeFiles(rawUrls: string[], themeDir: string): Promise<
  * @param {string} themeTempDir - The temporary working directory for this theme.
  * @returns {Promise<string[]>} A list of filenames (basenames) to be loaded by Emacs.
  */
-async function prepareLocalThemeFiles(theme: Theme, themeTempDir: string): Promise<string[]> {
+async function prepareLocalThemeFiles(theme: Theme, themeTempDir: string): Promise<Array<string>> {
   const firstRawUrl = theme.rawUrls[0];
   // rawUrls entries are schema-validated when recipes are loaded; the shared
   // parser keeps the folder extraction identical to validation and rendering.
@@ -235,7 +238,7 @@ async function prepareLocalThemeFiles(theme: Theme, themeTempDir: string): Promi
  * @param {string} themeTempDir - The temporary directory where files should be placed.
  * @returns {Promise<string[]>} A list of filenames that should be loaded in Emacs.
  */
-async function prepareThemeFiles(theme: Theme, themeTempDir: string): Promise<string[]> {
+async function prepareThemeFiles(theme: Theme, themeTempDir: string): Promise<Array<string>> {
   if (theme.repoUrl === LOCAL_THEME_REPO_URL) {
     return await prepareLocalThemeFiles(theme, themeTempDir);
   }
@@ -251,7 +254,10 @@ async function prepareThemeFiles(theme: Theme, themeTempDir: string): Promise<st
  * @param {string[]} [filesToSearch] - Optional list of specific filenames to scan.
  * @returns {Promise<string | null>} The detected theme name symbol as a string, or null if not found.
  */
-async function findThemeNameInDir(dir: string, filesToSearch?: string[]): Promise<string | null> {
+async function findThemeNameInDir(
+  dir: string,
+  filesToSearch?: Array<string>,
+): Promise<string | null> {
   try {
     const files = filesToSearch || (await readdir(dir));
 
@@ -260,15 +266,21 @@ async function findThemeNameInDir(dir: string, filesToSearch?: string[]): Promis
       const aIsTheme = a.endsWith("-theme.el");
       const bIsTheme = b.endsWith("-theme.el");
 
-      if (aIsTheme && !bIsTheme) return -1;
+      if (aIsTheme && !bIsTheme) {
+        return -1;
+      }
 
-      if (!aIsTheme && bIsTheme) return 1;
+      if (!aIsTheme && bIsTheme) {
+        return 1;
+      }
 
       return a.localeCompare(b);
     });
 
     for (const file of sortedFiles) {
-      if (!file.endsWith(".el")) continue;
+      if (!file.endsWith(".el")) {
+        continue;
+      }
 
       const content = await Bun.file(join(dir, file)).text();
       // Look for top-level, non-commented `(deftheme theme-name ...)` forms only.
@@ -285,8 +297,9 @@ async function findThemeNameInDir(dir: string, filesToSearch?: string[]): Promis
         const name = match[1];
 
         // Skip generic variable names often found in templates or helper functions
-        if (name === "name" || name === "theme-name" || name === "theme" || name === "symbol")
+        if (name === "name" || name === "theme-name" || name === "theme" || name === "symbol") {
           continue;
+        }
 
         return name;
       }
@@ -298,17 +311,21 @@ async function findThemeNameInDir(dir: string, filesToSearch?: string[]): Promis
       for (const match of providePackageMatches) {
         const providedName = match[1];
 
-        if (!providedName.endsWith("-theme")) continue;
+        if (!providedName.endsWith("-theme")) {
+          continue;
+        }
 
         const inferredThemeName = providedName.slice(0, -"-theme".length);
 
-        if (!inferredThemeName || inferredThemeName === "theme") continue;
+        if (!inferredThemeName || inferredThemeName === "theme") {
+          continue;
+        }
 
         return inferredThemeName;
       }
     }
-  } catch (e) {
-    console.error(`Error scanning for theme name in ${dir}:`, e);
+  } catch (error) {
+    console.error(`Error scanning for theme name in ${dir}:`, error);
   }
 
   return null;
@@ -329,11 +346,11 @@ async function getModeSpecificLogic(modeName: string, config: ModeConfig): Promi
   const samplePath = join(MODES_SAMPLES_DIR, config.file);
 
   if (config.isInstructionFile) {
-    let logic = await readFile(samplePath, "utf-8");
+    let logic = await readFile(samplePath, "utf8");
 
     if (config.sampleFile) {
       const absoluteSamplePath = resolve(join(MODES_SAMPLES_DIR, config.sampleFile));
-      logic = logic.replace(/{{SAMPLE_PATH}}/g, absoluteSamplePath);
+      logic = logic.replaceAll("{{SAMPLE_PATH}}", absoluteSamplePath);
     }
 
     return logic;
@@ -361,7 +378,7 @@ ${extraLogic}
  * @param {string[]} filesToLoad - The list of filenames to load.
  * @returns {string} The generated Elisp code.
  */
-function getLoadFilesElisp(themeDir: string, filesToLoad: string[]): string {
+function getLoadFilesElisp(themeDir: string, filesToLoad: Array<string>): string {
   return filesToLoad
     .flatMap((f) => {
       if (!f.endsWith(".el")) {
@@ -394,25 +411,25 @@ function getLoadFilesElisp(themeDir: string, filesToLoad: string[]): string {
 async function generateInitEl(
   theme: Theme,
   themeDir: string,
-  filesToLoad: string[],
+  filesToLoad: Array<string>,
   themeName: string,
   modeName: string,
   config: ModeConfig,
   readyFilePath: string,
 ): Promise<string> {
-  const template = await readFile(INIT_TEMPLATE_PATH, "utf-8");
+  const template = await readFile(INIT_TEMPLATE_PATH, "utf8");
   const modeSpecificLogic = await getModeSpecificLogic(modeName, config);
   const loadFilesElisp = getLoadFilesElisp(themeDir, filesToLoad);
 
   return template
-    .replace(/{{THEME_DIR}}/g, resolve(themeDir))
-    .replace(/{{LOAD_THEME_FILES}}/g, loadFilesElisp)
-    .replace(/{{THEME_FILES}}/g, filesToLoad.filter((f) => f.endsWith(".el")).join(" "))
-    .replace(/{{THEME_NAME}}/g, themeName)
-    .replace(/{{ELISP_BEFORE}}/g, theme.elispBefore || "")
-    .replace(/{{ELISP_AFTER}}/g, theme.elispAfter || "")
-    .replace(/{{READY_FILE}}/g, resolve(readyFilePath))
-    .replace(/{{MODE_SPECIFIC_LOGIC}}/g, modeSpecificLogic);
+    .replaceAll("{{THEME_DIR}}", resolve(themeDir))
+    .replaceAll("{{LOAD_THEME_FILES}}", loadFilesElisp)
+    .replaceAll("{{THEME_FILES}}", filesToLoad.filter((f) => f.endsWith(".el")).join(" "))
+    .replaceAll("{{THEME_NAME}}", themeName)
+    .replaceAll("{{ELISP_BEFORE}}", theme.elispBefore || "")
+    .replaceAll("{{ELISP_AFTER}}", theme.elispAfter || "")
+    .replaceAll("{{READY_FILE}}", resolve(readyFilePath))
+    .replaceAll("{{MODE_SPECIFIC_LOGIC}}", modeSpecificLogic);
 }
 
 /**
@@ -512,14 +529,16 @@ async function captureScreenshot(
 
     const exitCode = await proc.exited;
 
-    if (exitCode !== 0) return false;
+    if (exitCode !== 0) {
+      return false;
+    }
   } catch {
     return false;
   }
 
   const file = Bun.file(imagePath);
 
-  return (await file.exists()) && (await file.size) > 0;
+  return (await file.exists()) && file.size > 0;
 }
 
 /**
@@ -539,8 +558,8 @@ async function generatePreview(sourcePath: string, destPath: string): Promise<bo
     const exitCode = await proc.exited;
 
     return exitCode === 0;
-  } catch (e) {
-    console.error(`  Error generating preview for ${sourcePath}:`, e);
+  } catch (error) {
+    console.error(`  Error generating preview for ${sourcePath}:`, error);
 
     return false;
   }
@@ -568,7 +587,7 @@ async function finalizeGeneratedImage(sourcePath: string): Promise<string> {
 async function validateRecipe(recipePath: string): Promise<Theme | null> {
   try {
     const file = Bun.file(recipePath);
-    const json = await file.json();
+    const json = z.json().parse(await file.json());
     const result = validateRecipeStrict(json);
 
     if (!result.success) {
@@ -579,8 +598,8 @@ async function validateRecipe(recipePath: string): Promise<Theme | null> {
     }
 
     return result.data;
-  } catch (err) {
-    console.error(`Error reading recipe ${recipePath}:`, err);
+  } catch (error) {
+    console.error(`Error reading recipe ${recipePath}:`, error);
 
     return null;
   }
@@ -599,7 +618,9 @@ async function shouldSkipTheme(
   themeImagesDir: string,
   force: boolean,
 ): Promise<boolean> {
-  if (force) return false;
+  if (force) {
+    return false;
+  }
 
   try {
     const dirInfo = await Bun.file(themeImagesDir).stat();
@@ -633,7 +654,7 @@ async function processThemeMode(
   theme: Theme,
   themeTempDir: string,
   themeImagesDir: string,
-  filesToLoad: string[],
+  filesToLoad: Array<string>,
   emacsThemeName: string,
   modeName: string,
   config: ModeConfig,
@@ -715,7 +736,7 @@ async function captureThemeScreenshots(
   theme: Theme,
   themeTempDir: string,
   themeImagesDir: string,
-  filesToLoad: string[],
+  filesToLoad: Array<string>,
   emacsThemeName: string,
 ): Promise<void> {
   for (const [modeName, config] of Object.entries(MODE_SAMPLES)) {
@@ -748,8 +769,8 @@ async function rollbackThemeProcessing(themeImagesDir: string, themeName: string
   try {
     await rm(themeImagesDir, { recursive: true, force: true });
     console.log(`  Rolled back: Deleted ${themeImagesDir} for theme ${themeName} due to failure.`);
-  } catch (cleanupErr) {
-    console.error(`  Failed to delete ${themeImagesDir} for theme ${themeName}:`, cleanupErr);
+  } catch (error) {
+    console.error(`  Failed to delete ${themeImagesDir} for theme ${themeName}:`, error);
   }
 }
 
@@ -811,8 +832,8 @@ async function processTheme(
     await upsertScreenshotGenerationDate(theme.id, new Date(), overwriteGenerationDate);
 
     return { status: "success", name: theme.name };
-  } catch (err) {
-    console.error(`  Error processing theme ${theme.name}:`, err);
+  } catch (error) {
+    console.error(`  Error processing theme ${theme.name}:`, error);
     await rollbackThemeProcessing(themeImagesDir, theme.name);
 
     return { status: "failed", name: theme.name };
@@ -831,7 +852,7 @@ async function processTheme(
  * @param {string | null} targetThemeId - Optional theme ID (e.g., 'zenburn') to filter for.
  * @returns {Promise<string[]>} A promise resolving to an array of recipe filenames (e.g., ['zenburn.json']).
  */
-async function getRecipeFiles(targetThemeId: string | null): Promise<string[]> {
+async function getRecipeFiles(targetThemeId: string | null): Promise<Array<string>> {
   const files = await readdir(RECIPES_DIR);
   let recipes = files.filter((f) => f.endsWith(".json"));
 
@@ -882,12 +903,16 @@ async function main() {
     `\nSummary: Skipped: ${results.skipped}, Success: ${results.success}, Failed: ${results.failed}`,
   );
 
-  if (results.failed > 0) process.exit(1);
+  if (results.failed > 0) {
+    process.exit(1);
+  }
 }
 
 if (import.meta.main) {
-  main().catch((err) => {
-    console.error("Screenshot generation failed:", err);
+  try {
+    await main();
+  } catch (error) {
+    console.error("Screenshot generation failed:", error);
     process.exitCode = 1;
-  });
+  }
 }

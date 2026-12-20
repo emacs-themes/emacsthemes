@@ -32,39 +32,38 @@ const LOG_FILES = {
  *
  * @returns {Promise<PopularThemeSourceResult[]>} Per-source fetch outcomes.
  */
-export async function fetchPopularThemes(): Promise<PopularThemeSourceResult[]> {
-  const [melpa, github] = await Promise.all([
-    fetchMelpaThemes(POPULAR_THEMES_LIMIT).then(
-      (entries): PopularThemeSourceResult => ({ source: "melpa", status: "ok", entries }),
-      (error): PopularThemeSourceResult => ({
-        source: "melpa",
-        status: "failed",
-        error: getErrorMessage(error),
-      }),
-    ),
-    fetchGitHubThemes(POPULAR_THEMES_LIMIT).then(
-      ({ entries, warning }): PopularThemeSourceResult => {
-        const githubResult: Extract<PopularThemeSourceResult, { status: "ok" }> = {
-          source: "github",
-          status: "ok",
-          entries,
-        };
+export async function fetchPopularThemes(): Promise<Array<PopularThemeSourceResult>> {
+  const melpaPromise = (async (): Promise<PopularThemeSourceResult> => {
+    try {
+      const entries = await fetchMelpaThemes(POPULAR_THEMES_LIMIT);
 
-        if (warning) {
-          githubResult.warning = warning;
-        }
+      return { source: "melpa", status: "ok", entries };
+    } catch (error) {
+      return { source: "melpa", status: "failed", error: getErrorMessage(error) };
+    }
+  })();
 
-        return githubResult;
-      },
-      (error): PopularThemeSourceResult => ({
+  const githubPromise = (async (): Promise<PopularThemeSourceResult> => {
+    try {
+      const { entries, warning } = await fetchGitHubThemes(POPULAR_THEMES_LIMIT);
+
+      const githubResult: Extract<PopularThemeSourceResult, { status: "ok" }> = {
         source: "github",
-        status: "failed",
-        error: getErrorMessage(error),
-      }),
-    ),
-  ]);
+        status: "ok",
+        entries,
+      };
 
-  return [melpa, github];
+      if (warning) {
+        githubResult.warning = warning;
+      }
+
+      return githubResult;
+    } catch (error) {
+      return { source: "github", status: "failed", error: getErrorMessage(error) };
+    }
+  })();
+
+  return await Promise.all([melpaPromise, githubPromise]);
 }
 
 /**
@@ -87,7 +86,7 @@ async function ensureLogsDirectory(logDir: string): Promise<void> {
 async function appendLog(filePath: string, message: string): Promise<void> {
   try {
     await ensureLogsDirectory(dirname(filePath));
-    await appendFile(filePath, message, "utf-8");
+    await appendFile(filePath, message, "utf8");
   } catch (error) {
     console.warn("Warning writing log entry:", getErrorMessage(error));
   }
@@ -105,7 +104,7 @@ async function appendLog(filePath: string, message: string): Promise<void> {
  * @returns {Promise<void>} A promise that resolves once all log lines are written.
  */
 export async function writePopularThemesLogs(
-  results: readonly PopularThemeSourceResult[],
+  results: ReadonlyArray<PopularThemeSourceResult>,
   logDir: string,
 ): Promise<void> {
   const timestamp = new Date().toISOString();

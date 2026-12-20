@@ -9,7 +9,9 @@ const searchBuildOptions: Parameters<typeof Bun.build>[0] & { write: boolean } =
 
 const searchBuild = await Bun.build(searchBuildOptions);
 
-if (!searchBuild.success) throw new Error("Failed to bundle search script");
+if (!searchBuild.success) {
+  throw new Error("Failed to bundle search script");
+}
 
 const searchScript = await searchBuild.outputs[0].text();
 
@@ -50,27 +52,26 @@ type Capture = [string, CapturedProperties];
 interface StubTargetMethods {
   addEventListener(type: string, listener: Listener): void;
   dispatch(type: string, event?: StubDispatchedEvent): void;
-  listeners: Map<string, Listener[]>;
+  listeners: Map<string, Array<Listener>>;
 }
 
 /** Creates the minimal event target needed by the browser scripts. */
-function eventTarget<P>(properties?: P): P & StubTargetMethods {
-  const listeners = new Map<string, Listener[]>();
-  // SAFETY: stub callers pass fully-typed property bags; the absent default is an empty bag.
-  const props = (properties ?? {}) as P;
+function eventTarget<P = Record<string, never>>(properties?: P): P & StubTargetMethods {
+  const listeners = new Map<string, Array<Listener>>();
 
-  return {
-    ...props,
+  return Object.assign({}, properties, {
     addEventListener(type: string, listener: Listener) {
       const registered = listeners.get(type) ?? [];
       registered.push(listener);
       listeners.set(type, registered);
     },
     dispatch(type: string, event: StubDispatchedEvent = {}) {
-      for (const listener of listeners.get(type) ?? []) listener({ type, ...event });
+      for (const listener of listeners.get(type) ?? []) {
+        listener({ type, ...event });
+      }
     },
     listeners,
-  };
+  });
 }
 
 /** Creates the no-op class list needed by search result rendering. */
@@ -80,7 +81,7 @@ function classList() {
 
 /** Executes the bundled search script against a minimal themes-directory DOM. */
 async function runSearch(url = "https://emacsthemes.com/", withPosthog = true) {
-  const captures: Capture[] = [];
+  const captures: Array<Capture> = [];
 
   const themes = [
     { id: "alpha", name: "Alpha", searchable: "alpha dark theme" },
@@ -91,9 +92,13 @@ async function runSearch(url = "https://emacsthemes.com/", withPosthog = true) {
     ...eventTarget(),
     classList: classList(),
     getAttribute(name: string) {
-      if (name === "data-id") return theme.id;
+      if (name === "data-id") {
+        return theme.id;
+      }
 
-      if (name === "data-name") return theme.name;
+      if (name === "data-name") {
+        return theme.name;
+      }
 
       return null;
     },
@@ -122,19 +127,18 @@ async function runSearch(url = "https://emacsthemes.com/", withPosthog = true) {
   const grid = { classList: classList(), appendChild() {} };
 
   /** Precise lookup contract for the ids search-script queries. */
-  const elements = {
-    q: input,
-    sort,
-    "search-results-headline": { classList: classList(), textContent: "" },
-    "no-results-message": { classList: classList(), textContent: "" },
-    "repository-filter": { hidden: true },
-    "repository-filter-name": { textContent: "" },
-    "repository-filter-clear": eventTarget(),
-  };
+  const elements = new Map<string, object>([
+    ["q", input],
+    ["sort", sort],
+    ["search-results-headline", { classList: classList(), textContent: "" }],
+    ["no-results-message", { classList: classList(), textContent: "" }],
+    ["repository-filter", { hidden: true }],
+    ["repository-filter-name", { textContent: "" }],
+    ["repository-filter-clear", eventTarget()],
+  ]);
 
   const document = {
-    // SAFETY: ids arrive only from search-script internals; silence the unknown ids.
-    getElementById: (id: string) => elements[id as keyof typeof elements] ?? null,
+    getElementById: (id: string) => elements.get(id) ?? null,
     querySelector: (selector: string) =>
       selector === ".searchbar" ? form : selector === ".grid" ? grid : null,
     querySelectorAll: (selector: string) => (selector === ".card" ? cards : []),
@@ -187,14 +191,14 @@ async function runSearch(url = "https://emacsthemes.com/", withPosthog = true) {
 
 /** Executes the complete PostHog script with an already-loaded client stub. */
 function runPosthog(detailId: string | null = null) {
-  const captures: Capture[] = [];
-  const initCalls: unknown[][] = [];
+  const captures: Array<Capture> = [];
+  const initCalls: Array<Array<unknown>> = [];
   const detail = detailId === null ? null : { dataset: { themeId: detailId } };
   const document = eventTarget({ querySelector: () => detail });
 
   const posthog = {
     __loaded: true,
-    init: (...args: unknown[]) => initCalls.push(args),
+    init: (...args: Array<unknown>) => initCalls.push(args),
     capture: (event: string, properties: CapturedProperties) => captures.push([event, properties]),
   };
 

@@ -44,7 +44,7 @@ export type SortComparator = (left: CardEntry, right: CardEntry) => number;
  */
 export function getSortValue(
   value: string | null,
-  validSortValues: string[],
+  validSortValues: Array<string>,
   defaultSortValue: string,
 ): string {
   return value !== null && validSortValues.includes(value) ? value : defaultSortValue;
@@ -65,7 +65,7 @@ function isStringField(value: unknown): value is string {
  */
 export function buildSearchMap(
   themeIndexById: Map<string, ThemeIndexRecord>,
-  indexEntries: ThemeIndexEntry[],
+  indexEntries: Array<ThemeIndexEntry>,
 ): void {
   themeIndexById.clear();
   indexEntries.forEach((entry) => {
@@ -161,9 +161,13 @@ export function compareEntriesByDate(
     return compareEntriesByName(left, right, "asc", themeIndexById);
   }
 
-  if (leftTimestamp === null) return 1;
+  if (leftTimestamp === null) {
+    return 1;
+  }
 
-  if (rightTimestamp === null) return -1;
+  if (rightTimestamp === null) {
+    return -1;
+  }
 
   const dateComparison =
     direction === "asc" ? leftTimestamp - rightTimestamp : rightTimestamp - leftTimestamp;
@@ -175,8 +179,10 @@ export function compareEntriesByDate(
  * Reads the sort configuration from a `<select>` element's `<option>` children
  * by extracting `data-key` and `data-dir` attributes.
  */
-export function parseSortConfigFromSelect(select: HTMLSelectElement | null): SortConfig[] {
-  if (!select) return [];
+export function parseSortConfigFromSelect(select: HTMLSelectElement | null): Array<SortConfig> {
+  if (!select) {
+    return [];
+  }
 
   return Array.from(select.options).map((opt: HTMLOptionElement) => {
     const value = opt.value;
@@ -193,7 +199,7 @@ export function parseSortConfigFromSelect(select: HTMLSelectElement | null): Sor
  * Each entry maps a sort value to its comparator function.
  */
 export function buildSortComparators(
-  sortConfigs: SortConfig[],
+  sortConfigs: Array<SortConfig>,
   themeIndexById: Map<string, ThemeIndexRecord>,
 ): Map<string, SortComparator> {
   const comparators = new Map<string, SortComparator>();
@@ -234,7 +240,7 @@ export interface FilterThemesOptions {
  * @returns The number of visible (matching) cards after filtering.
  */
 export function filterThemes(
-  cardEntries: CardEntry[],
+  cardEntries: Array<CardEntry>,
   themeIndexById: Map<string, ThemeIndexRecord>,
   options: FilterThemesOptions,
 ): number {
@@ -254,7 +260,9 @@ export function filterThemes(
     const matches = textMatches && repoMatches;
     onCardVisibility(entry, matches);
 
-    if (matches) visibleCount += 1;
+    if (matches) {
+      visibleCount += 1;
+    }
   });
 
   return visibleCount;
@@ -337,16 +345,17 @@ export function buildNoResultsMessage(
  */
 export function sortThemes(
   grid: Element,
-  cardEntries: CardEntry[],
+  cardEntries: Array<CardEntry>,
   sortComparators: Map<string, SortComparator>,
   sortValue: string,
   doc: { createDocumentFragment(): DocumentFragment } = document,
 ): void {
   const comparator = sortComparators.get(sortValue);
 
-  if (!comparator) return;
+  if (!comparator) {
+    return;
+  }
 
-  // eslint-disable-next-line unicorn/no-array-sort
   const sorted = [...cardEntries].sort(comparator);
   const fragment = doc.createDocumentFragment();
   sorted.forEach((entry) => fragment.appendChild(entry.card));

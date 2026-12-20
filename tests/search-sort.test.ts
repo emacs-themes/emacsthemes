@@ -12,10 +12,12 @@ import {
   sortThemes,
   buildResultsHeadline,
   buildNoResultsMessage,
-  type CardEntry,
-  type ThemeIndexRecord,
-  type ThemeIndexEntry,
-  type SortConfig,
+} from "../src/templates/core/search-sort";
+import type {
+  CardEntry,
+  ThemeIndexRecord,
+  ThemeIndexEntry,
+  SortConfig,
 } from "../src/templates/core/search-sort";
 import { isMessageString, substitute } from "./support";
 
@@ -88,7 +90,7 @@ describe("buildSearchMap", () => {
   test("populates the map from valid entries", () => {
     const map = new Map<string, ThemeIndexRecord>();
 
-    const entries: ThemeIndexEntry[] = [
+    const entries: Array<ThemeIndexEntry> = [
       makeIndexEntry("theme-a"),
       makeIndexEntry("theme-b", { screenshotGeneratedDate: "2024-01-15" }),
     ];
@@ -105,8 +107,8 @@ describe("buildSearchMap", () => {
   test("skips malformed entries and logs a warning", () => {
     const map = new Map<string, ThemeIndexRecord>();
     const warn = console.warn;
-    const warnings: unknown[][] = [];
-    console.warn = (...args: unknown[]) => {
+    const warnings: Array<Array<unknown>> = [];
+    console.warn = (...args: Array<unknown>) => {
       warnings.push(args);
     };
 
@@ -362,7 +364,7 @@ describe("buildSortComparators", () => {
   const entryA = makeEntry("a");
   const entryB = makeEntry("b");
 
-  const configs: SortConfig[] = [
+  const configs: Array<SortConfig> = [
     { value: "name-asc", label: "Name A–Z", key: "name", dir: "asc" },
     { value: "name-desc", label: "Name Z–A", key: "name", dir: "desc" },
     { value: "date-asc", label: "Oldest first", key: "date", dir: "asc" },
@@ -389,7 +391,7 @@ describe("filterThemes", () => {
   test("shows all cards for an empty query", () => {
     const entries = [makeEntry("a"), makeEntry("b"), makeEntry("c")];
     const map = new Map<string, ThemeIndexRecord>();
-    const visibility: string[] = [];
+    const visibility: Array<string> = [];
 
     const count = filterThemes(entries, map, {
       query: "",
@@ -408,7 +410,7 @@ describe("filterThemes", () => {
     ]);
 
     const entries = [makeEntry("a"), makeEntry("b")];
-    const visible: string[] = [];
+    const visible: Array<string> = [];
 
     const count = filterThemes(entries, map, {
       query: "dark",
@@ -436,7 +438,7 @@ describe("filterThemes", () => {
 
   test("uses empty searchable when metadata is missing", () => {
     const map = new Map<string, ThemeIndexRecord>();
-    const visible: string[] = [];
+    const visible: Array<string> = [];
 
     filterThemes([makeEntry("a")], map, {
       query: "anything",
@@ -453,7 +455,7 @@ describe("filterThemes", () => {
       ["b", makeIndexRecord({ name: "Beta", searchable: "beta light theme" })],
     ]);
 
-    const visible: string[] = [];
+    const visible: Array<string> = [];
 
     filterThemes([makeEntry("a"), makeEntry("b")], map, {
       query: "dark",
@@ -478,7 +480,7 @@ describe("filterThemes repository filtering", () => {
       ["c", makeIndexRecord({ name: "C", searchable: "c", repositoryUrl: repoA })],
     ]);
 
-    const visible: string[] = [];
+    const visible: Array<string> = [];
 
     const count = filterThemes([makeEntry("a"), makeEntry("b"), makeEntry("c")], map, {
       query: "",
@@ -534,7 +536,7 @@ describe("filterThemes repository filtering", () => {
       ["c", makeIndexRecord({ name: "C", searchable: "alpha light", repositoryUrl: repoB })],
     ]);
 
-    const visible: string[] = [];
+    const visible: Array<string> = [];
 
     const count = filterThemes([makeEntry("a"), makeEntry("b"), makeEntry("c")], map, {
       query: "alpha",
@@ -552,7 +554,7 @@ describe("filterThemes repository filtering", () => {
       ["c", makeIndexRecord({ name: "C", searchable: "alpha", repositoryUrl: null })],
     ]);
 
-    const visible: string[] = [];
+    const visible: Array<string> = [];
 
     // "b" has no index metadata at all; "c" has a null repositoryUrl.
     const count = filterThemes([makeEntry("a"), makeEntry("b"), makeEntry("c")], map, {
@@ -571,7 +573,7 @@ describe("filterThemes repository filtering", () => {
       ["b", makeIndexRecord({ name: "B", searchable: "b", repositoryUrl: null })],
     ]);
 
-    const visible: string[] = [];
+    const visible: Array<string> = [];
 
     const count = filterThemes([makeEntry("a"), makeEntry("b")], map, {
       query: "",
@@ -654,11 +656,11 @@ describe("buildNoResultsMessage", () => {
 /** Doubled document surface used by sortThemes tests. */
 interface MockDocument {
   createDocumentFragment(): DocumentFragment;
-  fragmentChildren: Element[];
+  fragmentChildren: Array<Element>;
 }
 
 function mockDoc(): MockDocument {
-  const fragmentChildren: Element[] = [];
+  const fragmentChildren: Array<Element> = [];
 
   return {
     createDocumentFragment() {
@@ -681,7 +683,7 @@ describe("sortThemes", () => {
     const cardA: Element = substitute({});
     const cardG: Element = substitute({});
 
-    const entries: CardEntry[] = [
+    const entries: Array<CardEntry> = [
       { id: "b", card: cardB },
       { id: "a", card: cardA },
       { id: "g", card: cardG },
@@ -693,7 +695,7 @@ describe("sortThemes", () => {
       ["g", makeIndexRecord({ name: "Gamma" })],
     ]);
 
-    const configs: SortConfig[] = [{ value: "name-asc", label: "", key: "name", dir: "asc" }];
+    const configs: Array<SortConfig> = [{ value: "name-asc", label: "", key: "name", dir: "asc" }];
     const comparators = buildSortComparators(configs, map);
 
     sortThemes(grid, entries, comparators, "name-asc", doc);

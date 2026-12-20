@@ -13,7 +13,7 @@ const CUSTOM_CA_CERT_PATH = process.env.CLOUDFLARE_R2_CA_CERT_PATH;
 
 async function generateConfig() {
   console.log("Generating rclone config...");
-  let template = await readFile(TEMPLATE_PATH, "utf-8");
+  let template = await readFile(TEMPLATE_PATH, "utf8");
 
   const vars = {
     CLOUDFLARE_R2_ACCESS_KEY: process.env.CLOUDFLARE_R2_ACCESS_KEY,
@@ -29,7 +29,7 @@ async function generateConfig() {
       );
     }
 
-    template = template.replace(new RegExp(`\\\${${key}}`, "g"), value);
+    template = template.replaceAll(new RegExp(`\\\${${key}}`, "g"), value);
   }
 
   await mkdir(".tmp", { recursive: true });
@@ -64,8 +64,11 @@ async function runRclone() {
     const child = spawn("rclone", args, { stdio: "inherit" });
 
     child.on("close", (code) => {
-      if (code === 0) resolve(true);
-      else reject(new Error(`rclone exited with code ${code}`));
+      if (code === 0) {
+        resolve(true);
+      } else {
+        reject(new Error(`rclone exited with code ${code}`));
+      }
     });
   });
 }
@@ -75,15 +78,15 @@ async function run() {
     await generateConfig();
     await runRclone();
     console.log("✅ All images synced successfully!");
-  } catch (err) {
-    if (err instanceof Error) {
-      console.error("❌ Sync failed:", err.message);
+  } catch (error) {
+    if (error instanceof Error) {
+      console.error("❌ Sync failed:", error.message);
     } else {
-      console.error("❌ Sync failed:", err);
+      console.error("❌ Sync failed:", error);
     }
 
     process.exit(1);
   }
 }
 
-run();
+await run();

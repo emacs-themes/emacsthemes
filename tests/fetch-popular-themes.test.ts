@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { type JsonBag, type JsonValue } from "../src/core/json-value";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { z } from "zod";
+import type { JsonBag, JsonValue } from "../src/core/json-value";
 import {
   fetchPopularThemes,
   writePopularThemesLogs,
@@ -30,11 +31,22 @@ afterEach(() => {
 
 type FetchHandler = (url: string, init?: RequestInit) => Response | Promise<Response>;
 
+function isRequestUrlString(input: string | URL | Request): input is string {
+  return typeof input === "string";
+}
+
 function mockFetch(handler: FetchHandler) {
   // SAFETY: the double satisfies the fetch(url, init) surface the fetch
   // wrappers exercise; every response body is validated by the schemas under
   // test.
-  globalThis.fetch = handler as typeof fetch;
+  globalThis.fetch = Object.assign(
+    async (input: string | URL | Request, init?: RequestInit) => {
+      const url = isRequestUrlString(input) ? input : "href" in input ? input.href : input.url;
+
+      return await handler(url, init);
+    },
+    { preconnect: originalFetch.preconnect },
+  );
 }
 
 /** Routes requests by URL: GitHub URLs to the GitHub handler, everything else to MELPA. */
@@ -105,7 +117,7 @@ const defaultGitHubItems = [
 const okMelpa = () => melpaHandler({ "ok-theme": 1 });
 
 /** Returns the MELPA entries, asserting the source succeeded. */
-function melpaOk(results: PopularThemeSourceResult[]): MelpaThemeEntry[] {
+function melpaOk(results: Array<PopularThemeSourceResult>): Array<MelpaThemeEntry> {
   const result = results.find(
     (r): r is Extract<PopularThemeSourceResult, { source: "melpa"; status: "ok" }> =>
       r.source === "melpa" && r.status === "ok",
@@ -121,7 +133,7 @@ function melpaOk(results: PopularThemeSourceResult[]): MelpaThemeEntry[] {
 }
 
 /** Returns the GitHub entries, asserting the source succeeded. */
-function githubOk(results: PopularThemeSourceResult[]): GitHubThemeEntry[] {
+function githubOk(results: Array<PopularThemeSourceResult>): Array<GitHubThemeEntry> {
   const result = results.find(
     (r): r is Extract<PopularThemeSourceResult, { source: "github"; status: "ok" }> =>
       r.source === "github" && r.status === "ok",
@@ -137,7 +149,7 @@ function githubOk(results: PopularThemeSourceResult[]): GitHubThemeEntry[] {
 }
 
 /** Returns the GitHub error message, asserting the source failed. */
-function githubFailed(results: PopularThemeSourceResult[]): string {
+function githubFailed(results: Array<PopularThemeSourceResult>): string {
   const result = results.find(
     (r): r is Extract<PopularThemeSourceResult, { source: "github"; status: "failed" }> =>
       r.source === "github" && r.status === "failed",
@@ -395,9 +407,7 @@ describe("GitHub request construction", () => {
  * capture that same value, so the record cast is backed by construction.
  */
 function capturedHeaders(init: RequestInit | undefined): Record<string, string> {
-  // SAFETY: fetch doubles capture the exact plain Record returned by
-  // buildGitHubHeaders; RequestInit merely widens the capture type.
-  return init?.headers as Record<string, string>;
+  return z.record(z.string(), z.string()).parse(init?.headers);
 }
 
 /** Captured request surface exposed by the GitHub request double. */
@@ -461,7 +471,7 @@ describe("GitHub authentication", () => {
 
 describe("GitHub mapping and ordering", () => {
   test("maps fields, sorts by stars with name tie-breaking, and caps at the limit", async () => {
-    const items: JsonBag[] = [];
+    const items: Array<JsonBag> = [];
 
     for (let i = 0; i < 120; i++) {
       const padded = String(i).padStart(3, "0");
@@ -472,21 +482,23 @@ describe("GitHub mapping and ordering", () => {
       });
     }
 
-    items.push({
-      full_name: "aaa/theme",
-      html_url: "https://github.com/aaa/theme",
-      stargazers_count: 500,
-    });
-    items.push({
-      full_name: "bbb/theme",
-      html_url: "https://github.com/bbb/theme",
-      stargazers_count: 500,
-    });
-    items.push({
-      full_name: "zzz/theme",
-      html_url: "https://github.com/zzz/theme",
-      stargazers_count: 1000,
-    });
+    items.push(
+      {
+        full_name: "aaa/theme",
+        html_url: "https://github.com/aaa/theme",
+        stargazers_count: 500,
+      },
+      {
+        full_name: "bbb/theme",
+        html_url: "https://github.com/bbb/theme",
+        stargazers_count: 500,
+      },
+      {
+        full_name: "zzz/theme",
+        html_url: "https://github.com/zzz/theme",
+        stargazers_count: 1000,
+      },
+    );
 
     mockFetch(combinedHandler(okMelpa(), githubHandler(items)));
 
@@ -635,7 +647,7 @@ describe("GitHub partial-result policy", () => {
   });
 
   test("drops malformed items with a warning while keeping valid items", async () => {
-    const items: JsonBag[] = [
+    const items: Array<JsonBag> = [
       { full_name: "good/theme", html_url: "https://github.com/good/theme", stargazers_count: 5 },
       { full_name: "", html_url: "https://github.com/x", stargazers_count: 1 },
       { full_name: "no-url", stargazers_count: 1 },
@@ -697,7 +709,10 @@ describe("Fetch resilience", () => {
     let attempts = 0;
 
     const github: FetchHandler = (url) => {
-      if (!url.includes("api.github.com")) throw new Error(`Unexpected URL: ${url}`);
+      if (!url.includes("api.github.com")) {
+        throw new Error(`Unexpected URL: ${url}`);
+      }
+
       attempts++;
 
       if (attempts < 3) {
@@ -722,7 +737,10 @@ describe("Fetch resilience", () => {
     let attempts = 0;
 
     const github: FetchHandler = (url) => {
-      if (!url.includes("api.github.com")) throw new Error(`Unexpected URL: ${url}`);
+      if (!url.includes("api.github.com")) {
+        throw new Error(`Unexpected URL: ${url}`);
+      }
+
       attempts++;
 
       if (attempts < 3) {
@@ -747,7 +765,10 @@ describe("Fetch resilience", () => {
     let attempts = 0;
 
     const github: FetchHandler = (url) => {
-      if (!url.includes("api.github.com")) throw new Error(`Unexpected URL: ${url}`);
+      if (!url.includes("api.github.com")) {
+        throw new Error(`Unexpected URL: ${url}`);
+      }
+
       attempts++;
 
       return new Response("boom", { status: 502 });
@@ -765,7 +786,10 @@ describe("Fetch resilience", () => {
     let attempts = 0;
 
     const github: FetchHandler = (url) => {
-      if (!url.includes("api.github.com")) throw new Error(`Unexpected URL: ${url}`);
+      if (!url.includes("api.github.com")) {
+        throw new Error(`Unexpected URL: ${url}`);
+      }
+
       attempts++;
 
       return new Response("bad request", { status: 400 });
@@ -782,7 +806,9 @@ describe("Fetch resilience", () => {
     const hugeBody = "x".repeat(10 * 1024 * 1024 + 1);
 
     const github: FetchHandler = (url) => {
-      if (!url.includes("api.github.com")) throw new Error(`Unexpected URL: ${url}`);
+      if (!url.includes("api.github.com")) {
+        throw new Error(`Unexpected URL: ${url}`);
+      }
 
       return rawResponse(hugeBody);
     };
@@ -797,7 +823,9 @@ describe("Fetch resilience", () => {
     process.env.GITHUB_TOKEN = "ghp_super-secret-value";
     mockFetch(
       combinedHandler(okMelpa(), (url) => {
-        if (!url.includes("api.github.com")) throw new Error(`Unexpected URL: ${url}`);
+        if (!url.includes("api.github.com")) {
+          throw new Error(`Unexpected URL: ${url}`);
+        }
 
         return new Response(
           '{"message":"API rate limit exceeded","documentation_url":"https://docs.github.com"}',

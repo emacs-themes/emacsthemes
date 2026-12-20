@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { resolve } from "path";
+import { resolve } from "node:path";
 import type { JsonValue } from "./json-value";
 import { LOCAL_THEME_REPO_URL, LOCAL_THEMES_DIR } from "./constants";
 import { toLocalThemeRelativePath } from "./local-theme-sources";
@@ -115,8 +115,8 @@ function validateUrlProtocol(field: string, value: string): InjectionIssue | nul
  * @param {Theme} recipe - The validated theme object.
  * @returns {InjectionIssue[]} A list of detected issues. Empty array means no issue found.
  */
-export function validateRecipeForInjection(recipe: Theme): InjectionIssue[] {
-  const issues: InjectionIssue[] = [];
+export function validateRecipeForInjection(recipe: Theme): Array<InjectionIssue> {
+  const issues: Array<InjectionIssue> = [];
 
   const textFields: Array<[string, string]> = [
     ["name", recipe.name],
@@ -187,7 +187,7 @@ export function validateRecipeForInjection(recipe: Theme): InjectionIssue[] {
  */
 export function validateRecipeStrict(
   recipe: JsonValue,
-): { success: true; data: Theme } | { success: false; errors: string[] } {
+): { success: true; data: Theme } | { success: false; errors: Array<string> } {
   const result = ThemeSchema.safeParse(recipe);
 
   if (!result.success) {
@@ -220,7 +220,7 @@ export async function validateSchema(filePath: string): Promise<boolean> {
       return false;
     }
 
-    const jsonData = await file.json();
+    const jsonData = z.json().parse(await file.json());
     const result = validateRecipeStrict(jsonData);
 
     if (result.success) {

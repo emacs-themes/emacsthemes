@@ -59,7 +59,7 @@
 
   const toggleButton = document.getElementById("theme-toggle");
 
-  if (!(toggleButton instanceof HTMLButtonElement)) {
+  if (!toggleButton || toggleButton.tagName !== "BUTTON") {
     return;
   }
 

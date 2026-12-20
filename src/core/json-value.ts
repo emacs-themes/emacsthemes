@@ -15,4 +15,4 @@ export interface JsonBag {
   readonly [key: string]: JsonValue;
 }
 
-export type JsonValue = JsonPrimitive | readonly JsonValue[] | JsonBag;
+export type JsonValue = JsonPrimitive | ReadonlyArray<JsonValue> | JsonBag;

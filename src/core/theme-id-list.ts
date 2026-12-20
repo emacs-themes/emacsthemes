@@ -19,11 +19,11 @@ const ThemeIdEntrySchema = z
  * @returns {Promise<string[]>} The validated theme ids in file order.
  * @throws {Error} Throws when the file cannot be read, JSON is malformed, or ids are invalid.
  */
-export async function readThemeIdList(filePath: string, property: string): Promise<string[]> {
+export async function readThemeIdList(filePath: string, property: string): Promise<Array<string>> {
   let content: string;
 
   try {
-    content = await readFile(filePath, "utf-8");
+    content = await readFile(filePath, "utf8");
   } catch (error) {
     throw new Error(
       `Failed to read theme list config at ${filePath}: ${

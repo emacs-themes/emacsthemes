@@ -13,7 +13,7 @@ export function escapeHtml(str: string): string {
     ["'", "&#039;"],
   ]);
 
-  return str.replace(/[&<>"']/g, (m) => map.get(m) ?? "");
+  return str.replaceAll(/[&<>"']/g, (m) => map.get(m) ?? "");
 }
 
 /**

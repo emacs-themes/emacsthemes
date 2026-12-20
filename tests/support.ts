@@ -18,6 +18,7 @@
  */
 export function substitute<T, U>(candidate: U): T {
   // SAFETY: the substitute's surface is verified by each suite's behavioral assertions.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return candidate as T & U;
 }
 

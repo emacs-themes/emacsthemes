@@ -108,7 +108,7 @@ function composeSourceUrl(pck?: RecipeMeta): string | undefined {
  * @returns {string} The human-friendly display name.
  */
 function formatName(name: string): string {
-  return name.replace(/-/g, " ");
+  return name.replaceAll("-", " ");
 }
 
 /**
@@ -128,7 +128,7 @@ export function filterPackages(
   packages: DownloadCounts,
   recipes: RecipesIndex,
   limit: number,
-): MelpaThemeEntry[] {
+): Array<MelpaThemeEntry> {
   return Object.keys(packages)
     .filter(
       (key) => THEME_NAME_PATTERN.test(key) && !key.startsWith("/") && !IGNORED_PACKAGES.has(key),
@@ -159,7 +159,7 @@ export function filterPackages(
  * @returns {Promise<MelpaThemeEntry[]>} The ranked theme entries.
  * @throws {Error} When MELPA data cannot be fetched or contains no qualifying packages.
  */
-export async function fetchMelpaThemes(limit: number): Promise<MelpaThemeEntry[]> {
+export async function fetchMelpaThemes(limit: number): Promise<Array<MelpaThemeEntry>> {
   const [rawCounts, rawRecipes] = await Promise.all([
     fetchJson(downloadsUrl),
     fetchJson(recipesUrl),

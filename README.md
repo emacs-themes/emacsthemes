@@ -6,7 +6,7 @@ Catalogs Emacs themes from JSON recipes, generates screenshots, and builds a sta
 
 ## Requirements
 
-- [Bun](https://bun.sh/)
+- [Bun](https://bun.sh/) 1.5+
 - [Docker](https://www.docker.com/)
 
 ## Quick Start
@@ -47,6 +47,15 @@ Run lint and format checks:
 
 ```bash
 bun run check
+```
+
+Type-check, lint, format, or test directly:
+
+```bash
+bun check
+bun lint
+bun fmt
+bun test
 ```
 
 Pinned homepage themes are configured in `src/templates/data/pinned-themes.json`.

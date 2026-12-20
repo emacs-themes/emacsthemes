@@ -70,11 +70,11 @@ type InternalDestination = { href: string } | null;
  */
 interface RecipeLookups {
   /** Normalized recipe id to the candidate recipes. */
-  byId: Map<string, PopularThemeRecipe[]>;
+  byId: Map<string, Array<PopularThemeRecipe>>;
   /** Normalized recipe name to the candidate recipes. */
-  byName: Map<string, PopularThemeRecipe[]>;
+  byName: Map<string, Array<PopularThemeRecipe>>;
   /** Canonical repository URL to the candidate recipes. */
-  byRepositoryUrl: Map<string, PopularThemeRecipe[]>;
+  byRepositoryUrl: Map<string, Array<PopularThemeRecipe>>;
 }
 
 /**
@@ -113,7 +113,7 @@ const TABLE_CONFIGS: Record<PopularSourceId, PopularTableConfig> = {
 };
 
 /** Canonical source ordering used by copy and notice rendering. */
-const SOURCE_ORDER: readonly PopularSourceId[] = ["melpa", "github"];
+const SOURCE_ORDER: ReadonlyArray<PopularSourceId> = ["melpa", "github"];
 
 const SOURCE_DISPLAY_NAMES: Record<PopularSourceId, string> = {
   melpa: "MELPA",
@@ -145,7 +145,7 @@ function isStringField(value: unknown): value is string {
  * @param {T} value - The value to append.
  * @template T
  */
-function pushBucket<T>(map: Map<string, T[]>, key: string, value: T): void {
+function pushBucket<T>(map: Map<string, Array<T>>, key: string, value: T): void {
   const bucket = map.get(key) ?? [];
   bucket.push(value);
   map.set(key, bucket);
@@ -166,10 +166,10 @@ function pushBucket<T>(map: Map<string, T[]>, key: string, value: T): void {
  * @param {readonly PopularThemeRecipe[]} recipes - The recipe summaries.
  * @returns {RecipeLookups} The populated lookup maps.
  */
-function buildRecipeLookups(recipes: readonly PopularThemeRecipe[]): RecipeLookups {
-  const byId = new Map<string, PopularThemeRecipe[]>();
-  const byName = new Map<string, PopularThemeRecipe[]>();
-  const byRepositoryUrl = new Map<string, PopularThemeRecipe[]>();
+function buildRecipeLookups(recipes: ReadonlyArray<PopularThemeRecipe>): RecipeLookups {
+  const byId = new Map<string, Array<PopularThemeRecipe>>();
+  const byName = new Map<string, Array<PopularThemeRecipe>>();
+  const byRepositoryUrl = new Map<string, Array<PopularThemeRecipe>>();
 
   for (const recipe of recipes) {
     if (
@@ -335,7 +335,10 @@ function renderSourceCell(entry: NormalizedThemeEntry): string {
  * @param {NormalizedThemeEntry[]} entries - The ranked entries to render.
  * @returns {string} The rendered source section HTML.
  */
-function renderPopularTable(config: PopularTableConfig, entries: NormalizedThemeEntry[]): string {
+function renderPopularTable(
+  config: PopularTableConfig,
+  entries: Array<NormalizedThemeEntry>,
+): string {
   const { metricLabel } = config;
 
   const rows = entries
@@ -396,12 +399,12 @@ ${rows}
  * @returns {string} The rendered source sections, or an empty string when no source succeeded.
  */
 export function renderPopularThemeTables(
-  results: readonly PopularThemeSourceResult[],
-  recipes: readonly PopularThemeRecipe[],
+  results: ReadonlyArray<PopularThemeSourceResult>,
+  recipes: ReadonlyArray<PopularThemeRecipe>,
 ): string {
   const lookups = buildRecipeLookups(recipes);
 
-  const sections: string[] = [];
+  const sections: Array<string> = [];
 
   for (const result of results) {
     if (result.status !== "ok") {
@@ -430,8 +433,8 @@ export function renderPopularThemeTables(
  * @returns {PopularThemeRecipe[]} The narrowed recipe summaries.
  */
 export function toPopularThemeRecipes(
-  themes: readonly { id: string; name: string; repoUrl: string }[],
-): PopularThemeRecipe[] {
+  themes: ReadonlyArray<{ id: string; name: string; repoUrl: string }>,
+): Array<PopularThemeRecipe> {
   return themes.map((theme) => ({ id: theme.id, name: theme.name, repoUrl: theme.repoUrl }));
 }
 
@@ -442,8 +445,8 @@ export function toPopularThemeRecipes(
  * @returns {PopularSourceId[]} The available source ids.
  */
 export function getAvailablePopularSources(
-  results: readonly PopularThemeSourceResult[],
-): PopularSourceId[] {
+  results: ReadonlyArray<PopularThemeSourceResult>,
+): Array<PopularSourceId> {
   return SOURCE_ORDER.filter((source) =>
     results.some((result) => result.source === source && result.status === "ok"),
   );
@@ -456,8 +459,8 @@ export function getAvailablePopularSources(
  * @returns {PopularSourceId[]} The missing source ids.
  */
 export function getMissingPopularSources(
-  results: readonly PopularThemeSourceResult[],
-): PopularSourceId[] {
+  results: ReadonlyArray<PopularThemeSourceResult>,
+): Array<PopularSourceId> {
   return SOURCE_ORDER.filter((source) =>
     results.some((result) => result.source === source && result.status === "failed"),
   );
@@ -485,7 +488,7 @@ interface PopularPageCopy {
  * @param {PopularSourceId[]} available - The source ids that succeeded.
  * @returns {{ title: string; description: string; ogTitle: string; ogDescription: string; subhead?: string }} The page copy.
  */
-export function resolvePopularPageCopy(available: readonly PopularSourceId[]): PopularPageCopy {
+export function resolvePopularPageCopy(available: ReadonlyArray<PopularSourceId>): PopularPageCopy {
   const hasMelpa = available.includes("melpa");
   const hasGithub = available.includes("github");
   const both = hasMelpa && hasGithub;
@@ -534,8 +537,8 @@ export function resolvePopularPageCopy(available: readonly PopularSourceId[]): P
  * @throws {Error} Throws when a configured theme id has no recipe.
  */
 export function renderMostPopularThemeTable(
-  themeIds: readonly string[],
-  recipes: readonly PopularThemeRecipe[],
+  themeIds: ReadonlyArray<string>,
+  recipes: ReadonlyArray<PopularThemeRecipe>,
 ): string {
   const recipeById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
 
@@ -572,12 +575,12 @@ export function renderMostPopularThemeTable(
  * @param {PopularSourceId[]} missing - The source ids that failed.
  * @returns {string} The notice HTML, or an empty string when nothing is missing.
  */
-export function renderPopularSourceNotice(missing: readonly PopularSourceId[]): string {
+export function renderPopularSourceNotice(missing: ReadonlyArray<PopularSourceId>): string {
   if (missing.length === 0) {
     return "";
   }
 
-  const names: string[] = [];
+  const names: Array<string> = [];
 
   for (const source of SOURCE_ORDER) {
     if (missing.includes(source)) {

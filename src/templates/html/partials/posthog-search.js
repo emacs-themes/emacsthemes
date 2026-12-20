@@ -20,7 +20,9 @@ export function captureThemeSearch({
 }) {
   const searchTerm = query.trim();
 
-  if (!origin || !searchTerm) return;
+  if (!origin || !searchTerm) {
+    return;
+  }
 
   const properties = {
     search_term: searchTerm,

@@ -95,7 +95,7 @@ describe("Strict Validator (Source-link contract)", () => {
     "static/themes/safe-theme/../evil.el",
     "static/themes/safe-theme/./evil.el",
     "static/themes/safe-theme//evil.el",
-    "static\\themes\\safe-theme\\evil.el",
+    String.raw`static\themes\safe-theme\evil.el`,
     "https://example.com/evil.el",
   ])("rejects unsafe local source path %s", (rawUrl) => {
     const result = validateRecipeStrict({ ...baseRecipe, rawUrls: [rawUrl] });

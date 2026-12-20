@@ -11,7 +11,7 @@ RUN apt-get update && \
 ENV BUN_INSTALL=/root/.bun
 ENV PATH=$BUN_INSTALL/bin:$PATH
 RUN curl -fsSL --retry 3 --output /tmp/bun-install.sh https://bun.sh/install && \
-    bash /tmp/bun-install.sh && \
+    bash /tmp/bun-install.sh "bun-v1.5.0" && \
     rm -f /tmp/bun-install.sh
 
 # Set working directory

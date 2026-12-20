@@ -1,8 +1,9 @@
 /**
  * Generic JSON fetch helper with timeout, bounded retries, and payload limits.
  */
+import type { JsonValue } from "../../core/json-value";
 
-const REQUEST_TIMEOUT_MS = 10000;
+const REQUEST_TIMEOUT_MS = 10_000;
 
 const MAX_PAYLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 
@@ -24,6 +25,28 @@ const RETRY_BASE_DELAY_MS = 250;
  */
 export function getErrorMessage(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause);
+}
+
+/** Narrows parsed JSON payloads to the JsonValue contract. */
+function isJsonValue(value: unknown): value is JsonValue {
+  if (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
+    return true;
+  }
+
+  if (Array.isArray(value)) {
+    return value.every(isJsonValue);
+  }
+
+  if (typeof value === "object") {
+    return Object.values(value).every(isJsonValue);
+  }
+
+  return false;
 }
 
 /**
@@ -78,14 +101,14 @@ async function readErrorBodySnippet(response: Response): Promise<string> {
  * @param {string} url - The URL to request.
  * @param {Record<string, string>} [headers] - Optional request headers.
  * @param {RequestInit} [init] - Additional fetch options (for example `redirect: "error"`).
- * @returns {Promise<T>} A promise that resolves to the parsed JSON payload.
+ * @returns {Promise<JsonValue>} A promise that resolves to the parsed JSON payload.
  * @throws {Error} On non-2xx responses, timeouts, oversized bodies, or invalid JSON.
  */
-export async function fetchJson<T>(
+export async function fetchJson(
   url: string,
   headers?: Record<string, string>,
   init?: RequestInit,
-): Promise<T> {
+): Promise<JsonValue> {
   let attempt = 0;
 
   while (true) {
@@ -134,9 +157,13 @@ export async function fetchJson<T>(
     }
 
     try {
-      // SAFETY: this helper only performs transport and its T contract is
-      // validated by the caller's boundary schema before domain use.
-      return JSON.parse(body) as T;
+      const parsed: unknown = JSON.parse(body);
+
+      if (!isJsonValue(parsed)) {
+        throw new Error(`Invalid JSON response from ${url}`);
+      }
+
+      return parsed;
     } catch (error) {
       throw new Error(`Invalid JSON response from ${url}: ${getErrorMessage(error)}`, {
         cause: error,
