@@ -9,7 +9,7 @@
   ],
   "type": "light",
   "authors": ["Protesilaos Stavrou"],
-  "tags": ["colorful", "ef", "ef-themes", "light", "trio", "white"],
+  "tags": ["colorful", "ef", "ef-themes", "light", "trio", "white", "blue"],
   "elispBefore": "(require 'subr-x) (unless (package-installed-p 'modus-themes) (package-install 'modus-themes))",
   "elispAfter": "(enable-theme 'ef-trio-light)"
 }

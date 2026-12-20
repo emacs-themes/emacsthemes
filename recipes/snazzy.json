@@ -8,6 +8,6 @@
   ],
   "type": "dark",
   "authors": ["Wei Jian Gan"],
-  "tags": ["black", "dark", "melpa", "modern", "purple", "snazzy"],
+  "tags": ["black", "dark", "melpa", "modern", "purple", "snazzy", "base16"],
   "elispBefore": "(unless (package-installed-p 'base16-theme) (package-install 'base16-theme))"
 }

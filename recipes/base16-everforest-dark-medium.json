@@ -9,5 +9,12 @@
   ],
   "type": "dark",
   "authors": ["Kaleb Elwert", "Sainnhe Park"],
-  "tags": ["base16", "base16 everforest-dark-medium", "black", "dark", "everforest-dark-medium"]
+  "tags": [
+    "base16",
+    "base16 everforest-dark-medium",
+    "black",
+    "dark",
+    "everforest-dark-medium",
+    "green"
+  ]
 }

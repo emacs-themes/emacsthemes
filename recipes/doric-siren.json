@@ -9,6 +9,6 @@
   ],
   "type": "light",
   "authors": ["Protesilaos Stavrou"],
-  "tags": ["doric", "doric-themes", "light", "minimal", "minimalist", "white"],
+  "tags": ["doric", "doric-themes", "light", "minimal", "minimalist", "white", "blue"],
   "elispAfter": "(enable-theme 'doric-siren)"
 }

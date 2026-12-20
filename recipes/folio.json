@@ -6,6 +6,6 @@
   "rawUrls": ["https://raw.githubusercontent.com/kn66/folio-theme.el/main/folio-theme.el"],
   "type": "light",
   "authors": ["nobu43"],
-  "tags": ["accessible", "blue", "folio", "light", "paper", "red", "warm", "yellow"],
+  "tags": ["accessible", "blue", "folio", "light", "paper", "red", "warm", "yellow", "modus"],
   "elispBefore": "(unless (package-installed-p 'modus-themes) (package-install 'modus-themes)) (unless (package-installed-p 'ef-themes) (package-install 'ef-themes))"
 }

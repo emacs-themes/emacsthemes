@@ -9,6 +9,6 @@
   ],
   "type": "dark",
   "authors": ["Protesilaos Stavrou"],
-  "tags": ["black", "dark", "doric", "doric-themes", "minimal", "minimalist"],
+  "tags": ["black", "dark", "doric", "doric-themes", "minimal", "minimalist", "blue"],
   "elispAfter": "(enable-theme 'doric-mermaid)"
 }

@@ -8,6 +8,6 @@
   ],
   "type": "dark",
   "authors": ["Dylan Johnson"],
-  "tags": ["autothemer", "black", "brown", "dark", "inverse acme", "melpa"],
+  "tags": ["autothemer", "black", "brown", "dark", "inverse acme", "melpa", "gruvbox"],
   "elispBefore": "(unless (package-installed-p 'autothemer) (package-install 'autothemer))"
 }

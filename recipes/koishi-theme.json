@@ -6,5 +6,5 @@
   "rawUrls": ["https://raw.githubusercontent.com/gynamics/koishi-theme.el/main/koishi-theme.el"],
   "type": "dark",
   "authors": ["gynamics"],
-  "tags": ["dark", "koishi", "melpa", "red"]
+  "tags": ["dark", "koishi", "melpa", "red", "green"]
 }

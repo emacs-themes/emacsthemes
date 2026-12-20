@@ -9,7 +9,7 @@
   ],
   "type": "dark",
   "authors": ["Protesilaos Stavrou"],
-  "tags": ["black", "colorful", "dark", "ef", "ef-themes", "melissa"],
+  "tags": ["black", "colorful", "dark", "ef", "ef-themes", "melissa", "green"],
   "elispBefore": "(require 'subr-x) (unless (package-installed-p 'modus-themes) (package-install 'modus-themes))",
   "elispAfter": "(enable-theme 'ef-melissa-dark)"
 }

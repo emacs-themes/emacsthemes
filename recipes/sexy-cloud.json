@@ -11,6 +11,6 @@
   ],
   "type": "dark",
   "authors": ["Uros Perisic"],
-  "tags": ["black", "dark", "ewal", "spacemacs"],
+  "tags": ["black", "dark", "ewal", "spacemacs", "blue"],
   "elispBefore": "(unless (package-installed-p 'spacemacs-theme) (package-install 'spacemacs-theme)) (setq ewal-use-built-in-always-p t ewal-use-built-in-on-failure-p t ewal-dark-palette-p t ewal-built-in-palette \"sexy-cloud\" ewal-json-file (expand-file-name \"sexy-cloud.json\" (car load-path)))"
 }
