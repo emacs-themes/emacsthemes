@@ -1,0 +1,29 @@
+{
+  "name": "Au Bruma Night Theme",
+  "id": "au-bruma-night",
+  "description": "Dark winter theme on a deep navy canvas with snow-tinted text, the night pair of Au Bruma Day with snowman, spruce and warm hearth syntax, from the au-themes collection.",
+  "repoUrl": "https://github.com/szymonwilczek/au-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/modus-themes/main/modus-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/ef-themes/main/ef-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-bruma-night-theme.el"
+  ],
+  "type": "dark",
+  "authors": [
+    "Szymon Wilczek"
+  ],
+  "tags": [
+    "accessibility",
+    "au-themes",
+    "autism",
+    "dark",
+    "low contrast",
+    "moonlight",
+    "navy",
+    "photophobia",
+    "snow",
+    "winter",
+    "modus"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "Au Bruma Day Theme",
+  "id": "au-bruma-day",
+  "description": "Light winter theme on a snow-grey canvas with dark chocolate text, using snowman and spruce syntax, from the au-themes collection of calm, low-glare themes.",
+  "repoUrl": "https://github.com/szymonwilczek/au-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/modus-themes/main/modus-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/ef-themes/main/ef-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-bruma-day-theme.el"
+  ],
+  "type": "light",
+  "authors": [
+    "Szymon Wilczek"
+  ],
+  "tags": [
+    "accessibility",
+    "au-themes",
+    "autism",
+    "brown",
+    "grey",
+    "light",
+    "low contrast",
+    "photophobia",
+    "snow",
+    "winter",
+    "modus"
+  ]
+}

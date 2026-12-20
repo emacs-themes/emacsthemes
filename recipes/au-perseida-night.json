@@ -1,0 +1,30 @@
+{
+  "name": "Au Perseida Night Theme",
+  "id": "au-perseida-night",
+  "description": "Optically black dark theme of an August meteor night, with dimmed text and syntax coloured by named stars, the darkest canvas in the au-themes collection.",
+  "repoUrl": "https://github.com/szymonwilczek/au-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/modus-themes/main/modus-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/ef-themes/main/ef-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-perseida-night-theme.el"
+  ],
+  "type": "dark",
+  "authors": [
+    "Szymon Wilczek"
+  ],
+  "tags": [
+    "accessibility",
+    "au-themes",
+    "autism",
+    "black",
+    "dark",
+    "low contrast",
+    "low glare",
+    "meteor",
+    "night",
+    "photophobia",
+    "stars",
+    "modus"
+  ]
+}

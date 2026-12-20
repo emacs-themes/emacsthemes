@@ -1,0 +1,29 @@
+{
+  "name": "Au Perseida Day Theme",
+  "id": "au-perseida-day",
+  "description": "Cool pearl light theme of the dawn after a meteor night, with syntax coloured by named stars and a Venus-tinted cursor, from the au-themes collection of calm, low-glare themes.",
+  "repoUrl": "https://github.com/szymonwilczek/au-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/modus-themes/main/modus-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/ef-themes/main/ef-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-perseida-day-theme.el"
+  ],
+  "type": "light",
+  "authors": [
+    "Szymon Wilczek"
+  ],
+  "tags": [
+    "accessibility",
+    "au-themes",
+    "autism",
+    "cool",
+    "dawn",
+    "light",
+    "low contrast",
+    "pearl",
+    "photophobia",
+    "stars",
+    "modus"
+  ]
+}
