@@ -55,6 +55,10 @@ jobs:
     executor: bun-executor
     steps:
       - checkout
+      - run:
+          name: Install git
+          command: |
+            apt-get update && apt-get install -y --no-install-recommends ca-certificates git openssh-client
       - halt-stale-pipeline
       - restore_cache:
           keys:
