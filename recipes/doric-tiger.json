@@ -18,7 +18,8 @@
     "minimalist",
     "orange",
     "warm",
-    "yellow"
+    "yellow",
+    "brown"
   ],
   "elispAfter": "(enable-theme 'doric-tiger)"
 }

@@ -9,16 +9,6 @@
   ],
   "type": "dark",
   "authors": ["Protesilaos Stavrou"],
-  "tags": [
-    "brown",
-    "dark",
-    "doric",
-    "doric-themes",
-    "golden",
-    "green",
-    "minimal",
-    "minimalist",
-    "warm"
-  ],
+  "tags": ["brown", "dark", "doric", "doric-themes", "golden", "minimal", "minimalist", "warm"],
   "elispAfter": "(enable-theme 'doric-lion)"
 }
