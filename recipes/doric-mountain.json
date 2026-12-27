@@ -1,0 +1,25 @@
+{
+  "name": "Doric Mountain Theme",
+  "id": "doric-mountain",
+  "description": "Minimalist dark theme on an earthy brown background with muted green and blue hues, relying on typography rather than colour variety for legibility.",
+  "repoUrl": "https://github.com/protesilaos/doric-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/doric-themes/main/doric-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/doric-themes/main/doric-mountain-theme.el"
+  ],
+  "type": "dark",
+  "authors": ["Protesilaos Stavrou"],
+  "tags": [
+    "blue",
+    "brown",
+    "dark",
+    "doric",
+    "doric-themes",
+    "earth",
+    "green",
+    "minimal",
+    "minimalist",
+    "muted"
+  ],
+  "elispAfter": "(enable-theme 'doric-mountain)"
+}

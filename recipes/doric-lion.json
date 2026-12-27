@@ -1,0 +1,24 @@
+{
+  "name": "Doric Lion Theme",
+  "id": "doric-lion",
+  "description": "Minimalist dark theme on a warm brown background with golden and green hues, relying on typography rather than colour variety for legibility.",
+  "repoUrl": "https://github.com/protesilaos/doric-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/doric-themes/main/doric-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/doric-themes/main/doric-lion-theme.el"
+  ],
+  "type": "dark",
+  "authors": ["Protesilaos Stavrou"],
+  "tags": [
+    "brown",
+    "dark",
+    "doric",
+    "doric-themes",
+    "golden",
+    "green",
+    "minimal",
+    "minimalist",
+    "warm"
+  ],
+  "elispAfter": "(enable-theme 'doric-lion)"
+}

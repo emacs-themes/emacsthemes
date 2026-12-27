@@ -1,0 +1,14 @@
+{
+  "name": "Doric Walnut Theme",
+  "id": "doric-walnut",
+  "description": "Minimalist dark theme on a deep forest-green background with green and brown hues, relying on typography rather than colour variety for legibility.",
+  "repoUrl": "https://github.com/protesilaos/doric-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/doric-themes/main/doric-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/doric-themes/main/doric-walnut-theme.el"
+  ],
+  "type": "dark",
+  "authors": ["Protesilaos Stavrou"],
+  "tags": ["brown", "dark", "doric", "doric-themes", "forest", "green", "minimal", "minimalist"],
+  "elispAfter": "(enable-theme 'doric-walnut)"
+}

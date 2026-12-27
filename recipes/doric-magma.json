@@ -1,0 +1,14 @@
+{
+  "name": "Doric Magma Theme",
+  "id": "doric-magma",
+  "description": "Minimalist dark theme on a deep red-brown background with red and orange hues, relying on typography rather than colour variety for legibility.",
+  "repoUrl": "https://github.com/protesilaos/doric-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/doric-themes/main/doric-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/doric-themes/main/doric-magma-theme.el"
+  ],
+  "type": "dark",
+  "authors": ["Protesilaos Stavrou"],
+  "tags": ["dark", "doric", "doric-themes", "minimal", "minimalist", "orange", "red", "warm"],
+  "elispAfter": "(enable-theme 'doric-magma)"
+}
