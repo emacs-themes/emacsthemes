@@ -1,0 +1,25 @@
+{
+  "name": "Au Pluvia Night Theme",
+  "id": "au-pluvia-night",
+  "description": "Dark theme of a rainy night at home seen through the window, with a wet-night black canvas, rain-grey text and deep puddle accents damped for light-sensitive eyes.",
+  "repoUrl": "https://github.com/szymonwilczek/au-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/modus-themes/main/modus-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/ef-themes/main/ef-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-pluvia-night-theme.el"
+  ],
+  "type": "dark",
+  "authors": ["Szymon Wilczek"],
+  "tags": [
+    "accessibility",
+    "au-themes",
+    "autism",
+    "dark",
+    "low contrast",
+    "night",
+    "photophobia",
+    "rain",
+    "modus"
+  ]
+}

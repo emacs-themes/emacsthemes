@@ -1,0 +1,27 @@
+{
+  "name": "Au Pluvia Day Theme",
+  "id": "au-pluvia-day",
+  "description": "Light theme of a rainy day at home, with grey daylight at the window, overcast-sky canvas, notebook ink text and damp muted accents tuned for photophobic and neurodivergent viewers.",
+  "repoUrl": "https://github.com/szymonwilczek/au-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/modus-themes/main/modus-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/ef-themes/main/ef-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-pluvia-day-theme.el"
+  ],
+  "type": "light",
+  "authors": ["Szymon Wilczek"],
+  "tags": [
+    "accessibility",
+    "au-themes",
+    "autism",
+    "daylight",
+    "grey",
+    "light",
+    "low chroma",
+    "low contrast",
+    "photophobia",
+    "rain",
+    "modus"
+  ]
+}
