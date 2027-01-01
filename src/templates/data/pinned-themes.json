@@ -1,5 +1,7 @@
 {
   "pinnedThemes": [
+    "au-pluvia-night",
+    "au-pluvia-day",
     "doric-lion",
     "doric-magma",
     "doric-meadow",
@@ -9,8 +11,6 @@
     "au-perseida-night",
     "au-perseida-day",
     "au-bruma-night",
-    "au-bruma-day",
-    "doric-lilac",
-    "doric-coral"
+    "au-bruma-day"
   ]
 }
