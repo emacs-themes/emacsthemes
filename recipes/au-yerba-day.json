@@ -1,0 +1,28 @@
+{
+  "name": "Au Yerba Day Theme",
+  "id": "au-yerba-day",
+  "description": "Light theme of a yerba mate gourd in daylight, with a pale greyish green dried-leaf canvas, dark spent-leaf text and muted holly, gourd and bombilla accents calibrated for photophobic and neurodivergent viewers.",
+  "repoUrl": "https://github.com/szymonwilczek/au-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/modus-themes/main/modus-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/ef-themes/main/ef-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-yerba-day-theme.el"
+  ],
+  "type": "light",
+  "authors": ["Szymon Wilczek"],
+  "tags": [
+    "accessibility",
+    "au-themes",
+    "autism",
+    "daylight",
+    "green",
+    "light",
+    "low contrast",
+    "mate",
+    "muted",
+    "photophobia",
+    "yerba",
+    "modus"
+  ]
+}

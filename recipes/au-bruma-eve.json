@@ -1,0 +1,29 @@
+{
+  "name": "Au Bruma Eve Theme",
+  "id": "au-bruma-eve",
+  "description": "Dark festive Christmas Eve variant of Au Bruma, on a navy sky after dusk with snow text, spruce, red bauble and cocoa syntax and a gold first-star cursor, calibrated for photophobic and neurodivergent viewers.",
+  "repoUrl": "https://github.com/szymonwilczek/au-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/modus-themes/main/modus-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/ef-themes/main/ef-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-bruma-eve-theme.el"
+  ],
+  "type": "dark",
+  "authors": ["Szymon Wilczek"],
+  "tags": [
+    "accessibility",
+    "au-themes",
+    "autism",
+    "christmas",
+    "dark",
+    "festive",
+    "low contrast",
+    "navy",
+    "night",
+    "photophobia",
+    "snow",
+    "winter",
+    "modus"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Au Yerba Night Theme",
+  "id": "au-yerba-night",
+  "description": "Dark theme of a yerba mate gourd at night, with a faintly olive night canvas, foam-coloured text and muted fresh-leaf, orange-peel and holly accents damped for light-sensitive eyes.",
+  "repoUrl": "https://github.com/szymonwilczek/au-themes",
+  "rawUrls": [
+    "https://raw.githubusercontent.com/protesilaos/modus-themes/main/modus-themes.el",
+    "https://raw.githubusercontent.com/protesilaos/ef-themes/main/ef-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-themes.el",
+    "https://raw.githubusercontent.com/szymonwilczek/au-themes/main/au-yerba-night-theme.el"
+  ],
+  "type": "dark",
+  "authors": ["Szymon Wilczek"],
+  "tags": [
+    "accessibility",
+    "au-themes",
+    "autism",
+    "dark",
+    "green",
+    "low contrast",
+    "mate",
+    "muted",
+    "night",
+    "photophobia",
+    "yerba",
+    "modus"
+  ]
+}
